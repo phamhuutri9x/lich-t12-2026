@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lich-T12-2026</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f4f7fb;
+      color: #0f172a;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Toast container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-600 text-white shrink-0">
+            <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+          </span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 id="headerUserTitle" class="text-base sm:text-lg font-bold text-slate-900 truncate">Phạm Hữu Trí · 167806</h1>
+              <button id="resetMyUserBtn" type="button" class="hidden px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[11px] font-semibold hover:bg-blue-100 transition shrink-0">Về tôi (167806)</button>
+            </div>
+            <p id="headerUserSubtitle" class="text-xs text-slate-500 truncate"><span class="font-semibold text-blue-600">Lich-T12-2026</span> · Team Đạt · 10/12 – 31/12/2026</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap justify-end">
+        <button id="openSwapSuggestBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition">
+          <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+          <span>Gợi ý đổi ca</span>
+        </button>
+        <button id="openUserPickerBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition">
+          <i data-lucide="users" class="w-3.5 h-3.5"></i>
+          <span>Đổi user</span>
+        </button>
+        <button id="soundToggleBtn" type="button" title="Bật/tắt âm báo" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
+          <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4 text-blue-600"></i>
+          <span class="hidden sm:inline" id="soundLabel">Âm báo: Bật</span>
+        </button>
+        <button id="exportIcsBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Tải .ICS</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-5 space-y-5">
+    <!-- Summary KPIs -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <p class="text-xs font-medium text-slate-500">Tổng giờ công</p>
+        <p id="kpiHours" class="text-2xl font-bold text-blue-600 mt-1">174h</p>
+        <p id="kpiWorkDays" class="text-[11px] text-slate-500 mt-0.5">20 ngày làm việc</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <p class="text-xs font-medium text-slate-500">Nghiệp vụ</p>
+        <p id="kpiTasks" class="text-2xl font-bold text-slate-900 mt-1">22 / 12 / 6</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Nghe · Zalo · FB</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <p class="text-xs font-medium text-slate-500">Ca gãy &amp; OFF</p>
+        <p id="kpiSplitOff" class="text-2xl font-bold text-amber-600 mt-1">4 ca · 2 OFF</p>
+        <p id="kpiOffDates" class="text-[11px] text-slate-500 mt-0.5 truncate">OFF: 16/12 &amp; 24/12</p>
+      </div>
+      <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200/80 shadow-sm">
+        <p id="kpiClassTitle" class="text-xs font-medium text-amber-800">Lịch học Lớp 4</p>
+        <p id="kpiClassDate" class="text-lg font-bold text-amber-900 mt-1">18/12 (T6)</p>
+        <p id="kpiClassDetail" class="text-[11px] text-amber-700 mt-0.5">08:30–12:00 · Ca 3 lúc 12:00</p>
+      </div>
+    </section>
+
+    <!-- Notification Control Panel -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <i data-lucide="bell-ring" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Thông báo nhắc trước 1 ngày · Mỗi 4 tiếng/lần</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Khung nhắc ngày D-1: <span class="font-medium text-slate-700">00:00 · 04:00 · 08:00 · 12:00 · 16:00 · 20:00</span></p>
+          </div>
+        </div>
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none self-start sm:self-center">
+          <input id="reminderEnabledToggle" type="checkbox" class="sr-only peer" checked />
+          <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-blue-600 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+          <span id="reminderStatusText" class="text-xs font-semibold text-blue-700">Đang bật</span>
+        </label>
+      </div>
+
+      <!-- Next Reminder Countdown + Target Shift -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Lần nhắc kế tiếp</p>
+          <p id="nextReminderTime" class="text-sm sm:text-base font-bold text-slate-900 mt-1">--:-- · --/--/----</p>
+          <p id="nextReminderCountdown" class="text-xs font-medium text-emerald-700 mt-0.5">Đang tính toán...</p>
+        </div>
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Ca được nhắc (Ngày D)</p>
+          <p id="nextTargetShiftTitle" class="text-sm sm:text-base font-bold text-blue-700 mt-1">--</p>
+          <p id="nextTargetShiftDetail" class="text-xs text-slate-600 mt-0.5">--</p>
+        </div>
+      </div>
+
+      <!-- Controls & Permission -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
+          <input id="notifyOffToggle" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+          <span>Nhắc cả ngày nghỉ OFF</span>
+        </label>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="requestPermBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span id="permBtnLabel">Bật thông báo trình duyệt</span>
+          </button>
+          <button id="testNotifyBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 shadow-sm transition">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span>Gửi thông báo thử ngay</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filter Bar -->
+    <section class="space-y-3">
+      <div class="flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="filterChips">
+          <button data-filter="ALL" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white shrink-0 transition">Tất cả (22)</button>
+          <button data-filter="UPCOMING" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0 transition">Sắp tới</button>
+          <button data-filter="SPLIT" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0 transition">Ca gãy (4)</button>
+          <button data-filter="LIVE" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0 transition">Đúp / LIVE</button>
+          <button data-filter="CLASS" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0 transition">Đi học (18/12)</button>
+          <button data-filter="OFF" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0 transition">OFF (2)</button>
+        </div>
+        <div class="relative sm:w-60 shrink-0">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="searchInput" type="text" placeholder="Tìm ngày, mã ca, Zalo, FB..." class="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+        </div>
+      </div>
+
+      <!-- Shifts Grid -->
+      <div id="shiftsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- Notification History Log -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="history" class="w-4 h-4 text-slate-500"></i>
+          <h3 class="text-sm font-bold text-slate-900">Nhật ký thông báo đã gửi</h3>
+        </div>
+        <button id="clearLogBtn" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600 transition">Xóa nhật ký</button>
+      </div>
+      <div id="notificationLogList" class="space-y-2 text-xs text-slate-600">
+        <p class="text-slate-400 italic">Chưa có thông báo nào được ghi nhận trong phiên này.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shift Detail & Edit Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex items-start justify-between gap-3">
+        <div>
+          <span id="modalBadge" class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 mb-1">Ca làm việc</span>
+          <h3 id="modalTitle" class="text-lg font-bold text-slate-900">--</h3>
+        </div>
+        <button id="closeModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-sm">
+        <!-- Current shift summary -->
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 space-y-1">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Thông tin hiện tại</p>
+          <p id="modalTime" class="font-semibold text-slate-900">--</p>
+          <p id="modalTasks" class="text-xs text-slate-700">--</p>
+          <p id="modalNote" class="text-xs font-medium text-amber-700 hidden"></p>
+        </div>
+
+        <!-- Edit shift section -->
+        <div class="bg-white rounded-xl p-3.5 border border-blue-200/80 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-bold text-slate-900">Đổi lịch theo ngày</p>
+            <button id="editOffBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 text-slate-700 hover:bg-slate-100 transition">Đặt ngày OFF</button>
+          </div>
+
+          <div>
+            <p class="text-[11px] font-medium text-slate-500 mb-1.5">Chọn ca mới (1, 2, 3, 4, 5, 6):</p>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5" id="editShiftBtns">
+              <button type="button" data-ca="1" class="ca-toggle-btn py-1.5 rounded-lg border text-xs font-semibold transition">Ca 1</button>
+              <button type="button" data-ca="2" class="ca-toggle-btn py-1.5 rounded-lg border text-xs font-semibold transition">Ca 2</button>
+              <button type="button" data-ca="3" class="ca-toggle-btn py-1.5 rounded-lg border text-xs font-semibold transition">Ca 3</button>
+              <button type="button" data-ca="4" class="ca-toggle-btn py-1.5 rounded-lg border text-xs font-semibold transition">Ca 4</button>
+              <button type="button" data-ca="5" class="ca-toggle-btn py-1.5 rounded-lg border text-xs font-semibold transition">Ca 5</button>
+              <button type="button" data-ca="6" class="ca-toggle-btn py-1.5 rounded-lg border text-xs font-semibold transition">Ca 6</button>
+            </div>
+          </div>
+
+          <div id="editTasksContainer" class="space-y-1.5"></div>
+
+          <div class="bg-blue-50/70 rounded-lg p-2.5 border border-blue-100">
+            <p class="text-[11px] font-medium text-blue-700">Giờ tự động điều chỉnh theo ca:</p>
+            <p id="editPreviewTime" class="text-xs font-bold text-blue-950 mt-0.5">--</p>
+          </div>
+
+          <div>
+            <label for="editNoteInput" class="block text-[11px] font-medium text-slate-600 mb-1">Ghi chú thêm thông tin đổi ca:</label>
+            <input id="editNoteInput" type="text" placeholder="Ví dụ: Đổi ca với bạn A, hỗ trợ tăng cường..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+          </div>
+        </div>
+
+        <!-- Reminder slots -->
+        <div class="bg-blue-50/50 rounded-xl p-3 border border-blue-200/60 space-y-1.5">
+          <p class="text-xs font-semibold text-blue-900">6 mốc nhắc trước 1 ngày (mỗi 4 tiếng)</p>
+          <p id="modalReminderDay" class="text-xs text-blue-800">--</p>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span class="px-2 py-0.5 rounded bg-white text-[11px] font-semibold text-blue-700 border border-blue-200">00:00</span>
+            <span class="px-2 py-0.5 rounded bg-white text-[11px] font-semibold text-blue-700 border border-blue-200">04:00</span>
+            <span class="px-2 py-0.5 rounded bg-white text-[11px] font-semibold text-blue-700 border border-blue-200">08:00</span>
+            <span class="px-2 py-0.5 rounded bg-white text-[11px] font-semibold text-blue-700 border border-blue-200">12:00</span>
+            <span class="px-2 py-0.5 rounded bg-white text-[11px] font-semibold text-blue-700 border border-blue-200">16:00</span>
+            <span class="px-2 py-0.5 rounded bg-white text-[11px] font-semibold text-blue-700 border border-blue-200">20:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+        <button id="modalResetBtn" type="button" class="hidden px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">Khôi phục gốc</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="modalSuggestSwapBtn" type="button" class="px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition">Gợi ý đổi ca</button>
+          <button id="modalTestBtn" type="button" class="px-3 py-2 rounded-xl border border-blue-200 bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100 transition">Nhắc thử ca này</button>
+          <button id="modalSaveBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 shadow-xs transition">Lưu đổi ca</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Swap History Modal -->
+  <div id="swapHistoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4.5" />
+              <path d="M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v3" />
+              <path d="M9 5h6" />
+              <path d="M8 10h4" />
+              <path d="M8 14h2.5" />
+              <circle cx="17" cy="17" r="4.5" />
+              <path d="M17 15v2.2l1.4.8" />
+            </svg>
+          </span>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Lịch sử đổi ca</h3>
+            <p id="swapHistorySubtitle" class="text-xs text-slate-500">Chọn lại ca gốc hoặc bất kỳ lần đổi ca nào trước đó</p>
+          </div>
+        </div>
+        <button id="closeSwapHistoryBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-3 sm:p-4 border-b border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <label for="historyDateFilter" class="text-xs font-semibold text-slate-700">Lọc theo ngày:</label>
+        <select id="historyDateFilter" class="sm:w-64 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500/30"></select>
+      </div>
+
+      <div id="swapHistoryContent" class="p-4 sm:p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Swap Suggestion Modal -->
+  <div id="swapSuggestModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">Gợi ý đổi ca thông minh</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Chỉ gợi ý các cặp ghép ca không trùng giờ và không mất giờ</p>
+        </div>
+        <button id="closeSwapSuggestBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <!-- Step 1: Select Date & Ask Scope -->
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="swapDateSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">1. Chọn ngày muốn đổi ca:</label>
+              <select id="swapDateSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></select>
+            </div>
+            <div>
+              <label for="swapTypeSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">Kiểu đổi ca:</label>
+              <select id="swapTypeSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                <option value="ALL">Tất cả (Gỡ OFF, Nhận thêm ca, Đổi 1 phần &amp; Đổi chéo)</option>
+                <option value="GO_OFF">Gỡ OFF (B nhận hết ca của A, không trùng)</option>
+                <option value="ADD_ON">B nhận thêm 1 ca của A (không trùng giờ)</option>
+                <option value="PARTIAL">Đổi 1 phần ca (không trùng giờ)</option>
+                <option value="FULL">Đổi chéo cả ngày (2 ca)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-[11px] font-semibold text-slate-700 mb-2">2. Bạn muốn đổi ca với phạm vi nào?</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button id="swapScopeSameTeamBtn" type="button" class="swap-scope-btn text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/40 transition">
+                <p class="text-xs font-bold text-slate-900">Chỉ cùng Team (<span id="swapMyTeamLabel">Team Đạt</span>)</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Chỉ gợi ý nhân viên cùng team quản lý</p>
+              </button>
+              <button id="swapScopeAllTeamBtn" type="button" class="swap-scope-btn text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 transition">
+                <p class="text-xs font-bold text-slate-900">Tất cả các Team (136 người)</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Tìm phương án ghép ca trên cả 4 team</p>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Current user shift info -->
+        <div id="swapCurrentShiftBox" class="bg-blue-50/70 rounded-xl p-3 border border-blue-200/70 text-xs text-blue-950"></div>
+
+        <!-- Results container -->
+        <div id="swapResultsContainer" class="space-y-3">
+          <div class="text-center py-6 text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
+            Vui lòng chọn <strong>Chỉ cùng Team</strong> hoặc <strong>Tất cả các Team</strong> ở trên để hệ thống phân tích và gợi ý đổi ca.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Picker Modal -->
+  <div id="userPickerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Chọn nhân viên (136 người)</h3>
+          <p class="text-xs text-slate-500">Tìm theo MSNV hoặc họ tên để xem lịch &amp; nhận nhắc ca</p>
+        </div>
+        <button id="closeUserPickerBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-3 border-b border-slate-100 space-y-2.5 bg-slate-50/70">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="userSearchInput" type="text" placeholder="Nhập MSNV (vd: 167806) hoặc tên..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="teamFilterChips">
+          <button data-team="ALL" class="team-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-600 text-white shrink-0">Tất cả (136)</button>
+          <button data-team="Team Linh" class="team-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Team Linh</button>
+          <button data-team="Team Chánh" class="team-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Team Chánh</button>
+          <button data-team="Team Đạt" class="team-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Team Đạt</button>
+          <button data-team="Team Khuyên" class="team-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Team Khuyên</button>
+        </div>
+      </div>
+      <div id="userListContainer" class="flex-1 overflow-y-auto p-3 space-y-1.5"></div>
+    </div>
+  </div>
+
+  <script>
+    const DATES_META = [
+      { date: "2026-12-10", dow: "Thứ 5", live: false, hasClass: false },
+      { date: "2026-12-11", dow: "Thứ 6", live: false, hasClass: false },
+      { date: "2026-12-12", dow: "Thứ 7", live: true, hasClass: false },
+      { date: "2026-12-13", dow: "Chủ nhật", live: true, hasClass: false },
+      { date: "2026-12-14", dow: "Thứ 2", live: false, hasClass: true },
+      { date: "2026-12-15", dow: "Thứ 3", live: false, hasClass: false },
+      { date: "2026-12-16", dow: "Thứ 4", live: false, hasClass: true },
+      { date: "2026-12-17", dow: "Thứ 5", live: false, hasClass: true },
+      { date: "2026-12-18", dow: "Thứ 6", live: false, hasClass: true },
+      { date: "2026-12-19", dow: "Thứ 7", live: false, hasClass: false },
+      { date: "2026-12-20", dow: "Chủ nhật", live: false, hasClass: false },
+      { date: "2026-12-21", dow: "Thứ 2", live: false, hasClass: false },
+      { date: "2026-12-22", dow: "Thứ 3", live: true, hasClass: false },
+      { date: "2026-12-23", dow: "Thứ 4", live: true, hasClass: false },
+      { date: "2026-12-24", dow: "Thứ 5", live: false, hasClass: false },
+      { date: "2026-12-25", dow: "Thứ 6", live: false, hasClass: false },
+      { date: "2026-12-26", dow: "Thứ 7", live: false, hasClass: false },
+      { date: "2026-12-27", dow: "Chủ nhật", live: false, hasClass: false },
+      { date: "2026-12-28", dow: "Thứ 2", live: false, hasClass: false },
+      { date: "2026-12-29", dow: "Thứ 3", live: false, hasClass: false },
+      { date: "2026-12-30", dow: "Thứ 4", live: false, hasClass: false },
+      { date: "2026-12-31", dow: "Thứ 5", live: false, hasClass: false }
+    ];
+
+    const EMPLOYEES = [{"id":"169267","name":"Nguyễn Minh Trí","team":"Team Linh","hours":173.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 1 · 14/12","s":["14 N/F","24 Z/N","146 N/F/N","36 N/Z","36 N/N","14 N/Z","OFF","25 N/F","14 N/Z","24 N/F","24 N/F","25 N/N","36 Z/N","25 N/Z","24 Z/N","14 N/Z","OFF","25 N/Z","14 Z/N","6 N","36 Z/N","24 N/F"]},{"id":"144016","name":"Nguyễn Phi Thạch","team":"Team Linh","hours":172.0,"off":2,"split":3,"n":22,"z":11,"f":7,"cls":"Lớp 3 · 17/12","s":["25 F/N","14 N/F","146 F/N/Z","24 N/F","24 Z/N","6 N","14 N/Z","36 Z/N","14 N/Z","14 N/Z","OFF","36 N/N","25 Z/N","24 N/Z","36 N/F","36 N/N","36 F/N","24 N/F","OFF","24 Z/N","25 Z/N","24 N/Z"]},{"id":"68276","name":"Lưu Hạng Phát","team":"Team Linh","hours":173.0,"off":2,"split":4,"n":21,"z":12,"f":7,"cls":"Lớp 2 · 16/12","s":["24 N/Z","OFF","146 F/N/Z","24 Z/N","25 N/F","14 N/F","36 Z/N","25 N/Z","24 Z/N","OFF","36 N/N","25 N/Z","36 F/N","24 N/Z","24 N/F","25 N/F","14 Z/N","14 N/Z","24 N/Z","6 N","14 Z/N","36 N/F"]},{"id":"143906","name":"Trịnh Thị Thúy","team":"Team Linh","hours":173.0,"off":2,"split":4,"n":23,"z":12,"f":5,"cls":"Lớp 3 · 17/12","s":["24 Z/N","OFF","146 Z/N/F","14 N/Z","24 N/N","36 N/Z","24 N/N","36 Z/N","36 N/F","25 Z/N","24 N/F","14 N/F","14 N/Z","24 Z/N","OFF","6 N","25 N/Z","14 N/N","25 Z/N","36 Z/N","24 F/N","25 Z/N"]},{"id":"92002","name":"Huỳnh Tấn Phong","team":"Team Linh","hours":174.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 3 · 17/12","s":["24 N/F","36 Z/N","146 N/Z/N","25 F/N","24 N/Z","14 N/N","24 F/N","36 N/F","24 Z/N","OFF","6 N","36 N/N","25 N/Z","24 N/Z","36 N/Z","36 Z/N","25 N/Z","14 N/F","14 N/Z","25 N/F","24 N/Z","OFF"]},{"id":"173174","name":"Nguyễn Thị Kiều My","team":"Team Linh","hours":165.0,"off":3,"split":4,"n":23,"z":10,"f":5,"cls":"Lớp 2 · 16/12","s":["36 N/Z","25 N/Z","14 N/F","14 N/Z","14 N/F","OFF","36 N/Z","24 N/N","25 N/N","36 N/Z","14 N/F","25 N/Z","24 N/Z","146 N/Z/N","36 N/N","24 N/F","14 N/Z","6 N","24 F/N","OFF","OFF","25 Z/N"]},{"id":"5257","name":"Nguyễn Thị Thùy Linh","team":"Team Linh","hours":174.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 1 · 14/12","s":["36 Z/N","36 N/F","24 Z/N","36 N/Z","36 N/N","6 N","14 N/F","25 Z/N","14 Z/N","OFF","25 F/N","14 Z/N","14 F/N","146 N/Z/N","25 N/Z","14 Z/N","25 N/N","24 N/F","24 Z/N","24 Z/N","OFF","36 F/N"]},{"id":"184104","name":"Nguyễn Vũ Kim Hằng","team":"Team Linh","hours":181.0,"off":1,"split":4,"n":23,"z":13,"f":6,"cls":"Lớp 1 · 14/12","s":["6 N","36 N/N","146 F/N/Z","24 F/N","36 Z/N","24 Z/N","OFF","25 N/Z","14 Z/N","36 N/F","25 N/F","14 N/Z","36 F/N","25 Z/N","14 N/Z","24 Z/N","14 N/F","14 N/N","24 N/Z","25 N/Z","24 N/Z","14 N/Z"]},{"id":"36235","name":"Lê Ly Na","team":"Team Linh","hours":139.0,"off":6,"split":3,"n":18,"z":9,"f":5,"cls":"Lớp 1 · 14/12","s":["14 N/Z","OFF","OFF","OFF","36 N/Z","25 Z/N","6 N","24 N/Z","25 F/N","24 Z/N","25 N/Z","14 N/F","36 N/Z","146 N/F/N","14 N/F","OFF","OFF","OFF","36 N/N","36 F/N","24 Z/N","24 Z/N"]},{"id":"53873","name":"Phạm Thị Thùy Linh","team":"Team Linh","hours":172.0,"off":2,"split":3,"n":21,"z":13,"f":6,"cls":"Lớp 2 · 16/12","s":["36 N/N","14 Z/N","14 N/Z","24 N/F","24 Z/N","25 N/Z","36 Z/N","25 F/N","14 N/Z","24 N/F","OFF","36 Z/N","14 F/N","146 Z/N/Z","6 N","25 N/Z","24 Z/N","OFF","36 N/Z","14 N/Z","36 F/N","24 F/N"]},{"id":"207763","name":"Tô Thành Trung","team":"Team Linh","hours":174.0,"off":2,"split":4,"n":23,"z":12,"f":5,"cls":"Lớp 4 · 18/12","s":["14 N/Z","OFF","146 N/F/N","24 Z/N","6 N","24 N/Z","25 N/F","14 N/F","36 N/N","25 N/Z","14 N/Z","36 N/Z","36 N/F","24 Z/N","OFF","25 N/Z","24 N/F","14 Z/N","36 Z/N","36 N/N","25 N/Z","24 Z/N"]},{"id":"158010","name":"Lê Đức Huy","team":"Team Linh","hours":173.0,"off":2,"split":4,"n":23,"z":12,"f":5,"cls":"Lớp 1 · 14/12","s":["36 N/Z","25 Z/N","24 N/F","24 N/F","36 N/Z","14 N/Z","24 Z/N","24 N/F","OFF","25 N/N","14 Z/N","36 Z/N","24 Z/N","146 Z/N/Z","25 N/Z","14 N/F","36 N/N","14 N/N","OFF","25 N/Z","14 N/F","6 N"]},{"id":"55396","name":"Trần Minh Tân","team":"Team Linh","hours":172.0,"off":2,"split":3,"n":23,"z":12,"f":5,"cls":"Lớp 3 · 17/12","s":["6 N","14 Z/N","146 N/Z/N","36 F/N","24 N/Z","24 N/F","25 N/Z","36 N/Z","24 Z/N","36 N/N","14 Z/N","OFF","36 F/N","25 N/Z","36 N/N","24 N/Z","14 F/N","14 N/Z","25 N/F","24 Z/N","OFF","14 N/Z"]},{"id":"170975","name":"Phan Văn Quốc","team":"Team Linh","hours":174.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 3 · 17/12","s":["36 N/Z","14 N/F","146 N/Z/N","25 N/Z","14 N/F","36 N/N","24 N/N","36 N/Z","25 N/Z","14 N/Z","OFF","24 F/N","25 N/F","24 Z/N","24 Z/N","OFF","25 F/N","6 N","14 N/F","14 Z/N","36 N/Z","36 N/Z"]},{"id":"286651","name":"Võ Nguyễn Trường Sơn","team":"Team Linh","hours":172.0,"off":2,"split":3,"n":21,"z":12,"f":7,"cls":"Lớp 4 · 18/12","s":["25 N/F","6 N","146 Z/N/F","14 N/Z","OFF","36 N/Z","25 N/Z","24 Z/N","36 Z/N","24 Z/N","14 N/N","36 Z/N","24 N/F","24 F/N","14 N/F","OFF","36 N/F","25 N/Z","36 N/Z","14 N/F","24 Z/N","14 N/Z"]},{"id":"220962","name":"Hồ Thị Thu Quý","team":"Team Linh","hours":172.0,"off":2,"split":3,"n":22,"z":11,"f":7,"cls":"Lớp 3 · 17/12","s":["25 Z/N","24 F/N","146 F/N/Z","14 Z/N","25 N/Z","14 N/Z","OFF","36 F/N","14 N/F","36 F/N","24 Z/N","25 N/F","24 Z/N","36 F/N","14 N/N","OFF","14 Z/N","24 Z/N","6 N","24 N/N","36 Z/N","36 N/Z"]},{"id":"236863","name":"Nguyễn Ngọc Tuyết","team":"Team Linh","hours":173.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 4 · 18/12","s":["14 N/N","25 N/Z","24 Z/N","25 F/N","24 Z/N","36 N/N","14 N/Z","OFF","36 Z/N","14 F/N","24 N/F","24 Z/N","25 Z/N","146 Z/N/F","24 N/Z","25 F/N","14 N/Z","OFF","24 Z/N","36 N/Z","6 N","36 F/N"]},{"id":"257739","name":"Dương Thị Thanh Thúy","team":"Team Linh","hours":174.0,"off":2,"split":4,"n":22,"z":11,"f":7,"cls":"Lớp 1 · 14/12","s":["36 F/N","14 N/Z","24 N/F","36 F/N","36 Z/N","24 Z/N","25 Z/N","14 Z/N","OFF","25 N/Z","36 Z/N","25 Z/N","14 N/Z","146 F/N/F","24 F/N","24 Z/N","OFF","36 N/N","25 N/Z","24 F/N","24 N/N","6 N"]},{"id":"293906","name":"Võ Huỳnh Thanh Tâm","team":"Team Linh","hours":173.0,"off":2,"split":4,"n":22,"z":13,"f":5,"cls":"Lớp 2 · 16/12","s":["24 Z/N","25 N/Z","24 N/F","24 N/F","14 N/Z","25 Z/N","36 F/N","24 N/Z","OFF","14 Z/N","36 N/Z","24 N/N","14 Z/N","146 Z/N/Z","14 N/Z","36 N/Z","25 Z/N","24 F/N","OFF","6 N","36 N/F","25 N/N"]},{"id":"45063","name":"Huỳnh Nguyễn Bá Tùng","team":"Team Linh","hours":172.0,"off":2,"split":3,"n":23,"z":12,"f":5,"cls":"Lớp 4 · 18/12","s":["OFF","24 N/N","146 N/F/N","24 N/F","24 F/N","24 N/N","14 Z/N","OFF","36 N/Z","25 Z/N","36 Z/N","14 Z/N","25 N/Z","36 Z/N","14 Z/N","6 N","24 Z/N","36 Z/N","14 N/F","14 N/Z","36 Z/N","25 N/F"]},{"id":"71233","name":"Mã Tiến Hoàng","team":"Team Linh","hours":174.0,"off":2,"split":4,"n":23,"z":12,"f":5,"cls":"Lớp 3 · 17/12","s":["OFF","24 N/N","24 N/F","36 N/F","25 Z/N","36 F/N","24 N/Z","36 Z/N","25 N/Z","14 N/N","14 N/Z","OFF","25 N/F","146 Z/N/F","36 Z/N","24 Z/N","25 N/N","24 Z/N","36 Z/N","14 N/Z","6 N","24 Z/N"]},{"id":"188502","name":"Lê Hồng Thủy","team":"Team Linh","hours":173.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 4 · 18/12","s":["24 N/Z","36 Z/N","36 F/N","36 Z/N","14 N/F","OFF","24 Z/N","25 Z/N","36 N/N","14 N/Z","25 F/N","14 Z/N","24 N/F","146 N/F/N","25 Z/N","24 N/Z","OFF","25 F/N","6 N","14 N/N","24 Z/N","14 N/Z"]},{"id":"45638","name":"Nguyễn Thái Hưng","team":"Team Linh","hours":0.0,"off":0,"split":0,"n":0,"z":0,"f":0,"cls":"","s":["MC","MC","MC","MC","MC","MC","MC","MC","MC","MC","MC","MC","MC","MC","MC","MC","MC","MC","MC","MC","MC","MC"]},{"id":"250441","name":"Nguyễn Thành Luân","team":"Team Linh","hours":157.0,"off":4,"split":4,"n":21,"z":10,"f":5,"cls":"Lớp 2 · 16/12","s":["24 Z/N","36 Z/N","36 Z/N","25 Z/N","24 Z/N","25 N/F","36 N/N","24 N/N","14 N/F","25 F/N","36 N/Z","14 N/Z","14 F/N","146 N/F/N","24 Z/N","OFF","14 N/Z","OFF","OFF","OFF","25 N/Z","6 N"]},{"id":"262867","name":"Phan Trương Quốc Thịnh","team":"Team Linh","hours":112.0,"off":9,"split":2,"n":14,"z":9,"f":3,"cls":"Lớp 1 · 14/12","s":["24 Z/N","OFF","OFF","14 Z/N","36 N/N","25 F/N","14 Z/N","OFF","OFF","24 N/Z","OFF","6 N","36 Z/N","146 F/N/Z","14 N/Z","OFF","24 N/Z","OFF","OFF","OFF","25 N/F","36 N/Z"]},{"id":"237958","name":"Nguyễn Chí Phát","team":"Team Chánh","hours":173.0,"off":2,"split":4,"n":21,"z":12,"f":7,"cls":"Lớp 4 · 18/12","s":["25 N/Z","36 Z/N","24 N/F","24 N/F","24 F/N","25 N/Z","14 Z/N","14 Z/N","36 N/Z","14 N/Z","OFF","OFF","14 Z/N","146 F/N/Z","25 N/Z","24 N/N","6 N","25 N/F","24 F/N","14 N/Z","36 F/N","36 Z/N"]},{"id":"27364","name":"Nguyễn Thị Kiều Trang","team":"Team Chánh","hours":155.0,"off":4,"split":3,"n":19,"z":10,"f":7,"cls":"Lớp 2 · 16/12","s":["25 N/Z","14 N/F","146 F/N/Z","14 F/N","24 N/Z","14 N/Z","36 N/N","14 N/Z","OFF","OFF","OFF","OFF","25 N/Z","24 Z/N","25 N/Z","36 N/F","24 N/F","24 F/N","36 N/Z","24 N/F","36 N/Z","6 N"]},{"id":"73131","name":"Trịnh An Bình","team":"Team Chánh","hours":174.0,"off":2,"split":4,"n":21,"z":12,"f":7,"cls":"Lớp 3 · 17/12","s":["24 F/N","36 Z/N","25 N/Z","36 F/N","14 N/F","14 Z/N","OFF","36 N/Z","24 N/F","OFF","36 Z/N","25 N/Z","24 Z/N","146 Z/N/F","36 N/N","14 N/Z","25 N/Z","24 Z/N","14 N/F","14 N/Z","25 N/F","6 N"]},{"id":"245764","name":"Võ Thị Huyền Trâm","team":"Team Chánh","hours":173.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 1 · 14/12","s":["24 N/Z","OFF","25 N/F","14 Z/N","36 N/Z","14 Z/N","24 N/N","25 Z/N","14 N/F","24 N/N","36 N/Z","25 N/F","14 N/Z","146 N/F/N","6 N","24 N/Z","36 F/N","24 Z/N","OFF","36 N/Z","14 F/N","25 N/Z"]},{"id":"204146","name":"Võ Nhật Vinh","team":"Team Chánh","hours":172.0,"off":2,"split":3,"n":22,"z":12,"f":6,"cls":"Lớp 2 · 16/12","s":["25 Z/N","36 N/F","25 Z/N","24 Z/N","14 N/Z","36 N/N","36 F/N","14 N/Z","25 N/Z","24 N/F","OFF","24 F/N","14 Z/N","146 N/F/N","36 N/F","36 N/Z","14 N/Z","OFF","14 N/Z","6 N","24 N/Z","24 Z/N"]},{"id":"177430","name":"Nguyễn Thị Mỹ Quyên","team":"Team Chánh","hours":174.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 1 · 14/12","s":["36 F/N","24 Z/N","146 N/F/N","25 N/Z","36 N/N","14 N/Z","OFF","25 N/N","14 N/Z","36 N/Z","24 N/F","14 Z/N","24 N/Z","24 F/N","OFF","36 N/Z","25 Z/N","36 N/Z","24 N/F","25 N/F","6 N","24 N/Z"]},{"id":"168288","name":"Nguyễn Khắc Đô","team":"Team Chánh","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 2 · 16/12","s":["OFF","25 N/Z","146 Z/N/Z","24 N/F","25 N/N","36 F/N","36 F/N","14 F/N","24 Z/N","36 Z/N","24 Z/N","14 N/Z","36 F/N","25 N/N","14 Z/N","25 Z/N","24 Z/N","6 N","24 Z/N","OFF","14 N/Z","36 F/N"]},{"id":"165987","name":"Dương Thị Kim Cương","team":"Team Chánh","hours":172.0,"off":2,"split":3,"n":23,"z":11,"f":6,"cls":"Lớp 3 · 17/12","s":["14 Z/N","OFF","146 N/Z/N","36 Z/N","24 Z/N","24 N/N","14 N/Z","36 F/N","6 N","25 Z/N","14 F/N","24 Z/N","25 F/N","24 N/Z","25 F/N","36 Z/N","36 N/F","14 N/N","24 Z/N","24 Z/N","OFF","36 F/N"]},{"id":"38947","name":"Nguyễn Minh Lộc","team":"Team Chánh","hours":173.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 2 · 16/12","s":["OFF","14 Z/N","146 N/F/N","24 F/N","25 N/F","14 N/F","36 Z/N","25 N/Z","24 Z/N","24 Z/N","14 N/N","25 N/Z","36 Z/N","24 N/Z","OFF","25 Z/N","14 F/N","36 Z/N","6 N","36 Z/N","24 N/Z","24 F/N"]},{"id":"168283","name":"Nguyễn Thanh An","team":"Team Chánh","hours":172.0,"off":2,"split":3,"n":22,"z":12,"f":6,"cls":"Lớp 3 · 17/12","s":["24 Z/N","OFF","146 F/N/Z","36 N/Z","25 N/N","14 F/N","25 N/Z","36 F/N","24 Z/N","14 Z/N","24 N/F","36 N/N","36 Z/N","24 Z/N","36 N/F","14 Z/N","25 N/Z","14 Z/N","6 N","24 N/F","24 Z/N","OFF"]},{"id":"20033","name":"Nguyễn Tuấn Thanh","team":"Team Chánh","hours":174.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 2 · 16/12","s":["25 N/N","14 N/Z","24 N/F","36 Z/N","14 N/F","25 Z/N","36 Z/N","25 N/N","24 Z/N","OFF","24 F/N","36 Z/N","36 N/F","146 N/F/N","24 Z/N","24 F/N","OFF","36 N/Z","14 N/Z","6 N","25 N/Z","24 Z/N"]},{"id":"150194","name":"Lê Dũy Khang","team":"Team Chánh","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 2 · 16/12","s":["25 Z/N","24 N/N","36 Z/N","14 F/N","25 Z/N","36 Z/N","36 N/N","14 N/Z","OFF","36 F/N","24 Z/N","36 Z/N","25 N/F","146 Z/N/Z","14 N/Z","OFF","24 N/F","24 F/N","6 N","24 Z/N","25 Z/N","14 F/N"]},{"id":"166038","name":"Nguyễn Minh Khánh","team":"Team Chánh","hours":174.0,"off":2,"split":4,"n":21,"z":13,"f":6,"cls":"Lớp 1 · 14/12","s":["14 Z/N","25 F/N","146 Z/N/Z","24 N/F","36 Z/N","36 Z/N","24 Z/N","OFF","25 Z/N","36 N/F","6 N","14 N/F","36 F/N","24 Z/N","OFF","14 N/Z","25 N/Z","24 N/F","24 Z/N","36 N/N","25 Z/N","14 Z/N"]},{"id":"263330","name":"Tâm Thị Yến","team":"Team Chánh","hours":172.0,"off":2,"split":3,"n":22,"z":12,"f":6,"cls":"Lớp 3 · 17/12","s":["36 N/Z","14 N/F","24 N/Z","36 N/F","24 Z/N","36 N/N","25 N/F","36 N/Z","24 N/Z","OFF","25 Z/N","24 Z/N","14 Z/N","146 F/N/Z","36 N/Z","14 N/F","14 N/N","24 N/F","6 N","14 N/Z","OFF","25 N/Z"]},{"id":"277159","name":"Phan Thanh Thảo","team":"Team Chánh","hours":173.0,"off":2,"split":4,"n":21,"z":12,"f":7,"cls":"Lớp 2 · 16/12","s":["6 N","14 Z/N","146 Z/N/F","36 Z/N","24 Z/N","OFF","36 N/N","25 N/F","14 N/F","14 N/Z","36 N/F","25 N/Z","24 F/N","25 N/Z","24 N/F","25 Z/N","14 N/Z","24 N/F","14 N/Z","OFF","24 Z/N","36 N/Z"]},{"id":"42675","name":"Nguyễn Thành Huy","team":"Team Chánh","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 1 · 14/12","s":["36 N/Z","14 Z/N","146 Z/N/F","14 N/F","36 Z/N","14 Z/N","25 N/Z","24 N/N","25 N/F","36 F/N","14 N/N","OFF","25 N/Z","36 F/N","24 Z/N","14 N/Z","25 N/F","24 Z/N","36 N/Z","24 Z/N","OFF","6 N"]},{"id":"41024","name":"Ngô Tố Diệu","team":"Team Chánh","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 1 · 14/12","s":["14 F/N","6 N","24 Z/N","25 F/N","36 N/N","36 F/N","14 N/Z","24 Z/N","OFF","36 N/N","25 Z/N","14 N/Z","25 N/Z","146 Z/N/Z","36 Z/N","14 N/F","24 Z/N","36 F/N","25 N/Z","24 F/N","14 Z/N","OFF"]},{"id":"38473","name":"Trần Thị Yến Nhi","team":"Team Chánh","hours":174.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 1 · 14/12","s":["24 N/F","25 Z/N","24 N/F","36 F/N","36 N/N","25 N/Z","14 N/Z","24 N/F","OFF","25 Z/N","24 N/F","6 N","36 Z/N","146 N/Z/N","14 N/Z","14 Z/N","14 N/Z","OFF","36 N/N","25 Z/N","36 Z/N","24 N/F"]},{"id":"277902","name":"Nguyễn Lê Khả","team":"Team Chánh","hours":173.0,"off":2,"split":4,"n":21,"z":13,"f":6,"cls":"Lớp 4 · 18/12","s":["36 Z/N","24 N/Z","146 F/N/Z","25 Z/N","24 Z/N","OFF","24 Z/N","OFF","36 N/N","24 N/F","25 N/Z","14 Z/N","14 N/Z","36 F/N","25 Z/N","6 N","14 F/N","25 N/Z","14 N/Z","36 F/N","14 N/F","24 Z/N"]},{"id":"277151","name":"Trần Công Kiều Oanh","team":"Team Chánh","hours":173.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 4 · 18/12","s":["14 N/F","24 Z/N","24 N/F","24 N/F","OFF","25 N/N","24 Z/N","25 Z/N","36 Z/N","25 N/Z","14 N/Z","36 N/N","36 F/N","146 Z/N/Z","14 N/F","OFF","25 Z/N","14 N/Z","36 Z/N","24 F/N","6 N","14 N/Z"]},{"id":"277153","name":"Trương Huỳnh Như","team":"Team Chánh","hours":174.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 3 · 17/12","s":["25 N/F","14 N/Z","146 N/Z/N","14 Z/N","OFF","25 N/F","14 N/F","36 Z/N","24 N/N","25 N/Z","36 F/N","24 Z/N","25 N/F","36 Z/N","24 Z/N","24 N/F","OFF","36 Z/N","6 N","36 N/N","24 N/Z","14 N/Z"]},{"id":"279813","name":"Nguyễn Thị Thu Hiền","team":"Team Chánh","hours":172.0,"off":2,"split":3,"n":23,"z":11,"f":6,"cls":"Lớp 4 · 18/12","s":["36 Z/N","14 N/F","36 F/N","25 N/Z","24 N/Z","25 N/Z","24 N/N","14 N/Z","36 N/N","14 F/N","24 N/Z","OFF","24 N/F","146 N/Z/N","36 N/Z","24 N/Z","OFF","6 N","14 N/F","36 N/Z","14 F/N","25 Z/N"]},{"id":"279814","name":"Lưu Trung Hiếu","team":"Team Chánh","hours":174.0,"off":2,"split":4,"n":20,"z":13,"f":7,"cls":"Lớp 3 · 17/12","s":["36 Z/N","36 N/Z","36 Z/N","24 N/F","25 N/Z","24 F/N","25 F/N","36 N/F","25 N/Z","24 N/Z","OFF","14 N/F","24 Z/N","146 Z/N/F","14 N/Z","OFF","36 N/Z","6 N","14 Z/N","25 N/Z","14 N/Z","24 N/F"]},{"id":"89683","name":"Đỗ Thành Đạt","team":"Team Chánh","hours":173.0,"off":2,"split":4,"n":22,"z":11,"f":7,"cls":"Lớp 3 · 17/12","s":["14 N/Z","25 N/N","146 F/N/F","14 N/Z","OFF","36 Z/N","25 N/Z","36 N/Z","24 N/Z","14 F/N","25 N/Z","6 N","24 N/F","24 N/Z","14 N/Z","OFF","24 Z/N","24 N/F","36 N/N","14 Z/N","36 F/N","25 N/F"]},{"id":"69818","name":"Phạm Ngọc Tùng","team":"Team Chánh","hours":173.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 1 · 14/12","s":["OFF","14 F/N","24 N/F","24 N/F","36 N/Z","14 Z/N","24 Z/N","OFF","24 F/N","25 Z/N","14 N/Z","25 N/N","14 Z/N","146 N/Z/N","25 F/N","24 Z/N","36 Z/N","6 N","25 N/F","14 N/Z","36 N/Z","36 N/Z"]},{"id":"33323","name":"Nguyễn Thị Ngọc Hạnh","team":"Team Chánh","hours":174.0,"off":2,"split":4,"n":21,"z":12,"f":7,"cls":"Lớp 4 · 18/12","s":["36 N/F","25 N/Z","146 Z/N/F","14 Z/N","14 N/F","OFF","14 Z/N","24 Z/N","36 Z/N","25 N/F","6 N","24 N/Z","36 N/Z","25 N/F","24 N/F","25 N/Z","36 F/N","14 N/Z","24 Z/N","OFF","36 N/N","14 N/Z"]},{"id":"166761","name":"Tạ Vân Kiều","team":"Team Đạt","hours":172.0,"off":2,"split":3,"n":22,"z":11,"f":7,"cls":"Lớp 3 · 17/12","s":["25 N/F","24 Z/N","146 F/N/F","24 N/N","14 Z/N","24 N/F","OFF","36 Z/N","24 Z/N","14 N/N","25 N/Z","36 Z/N","36 N/F","24 Z/N","36 Z/N","14 Z/N","OFF","25 Z/N","6 N","36 N/F","14 F/N","14 N/Z"]},{"id":"239083","name":"Thái Ngọc Thịnh","team":"Team Đạt","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 2 · 16/12","s":["OFF","14 N/Z","24 N/Z","25 Z/N","24 Z/N","25 N/Z","36 Z/N","24 Z/N","OFF","36 N/F","14 F/N","6 N","24 Z/N","146 N/F/N","36 N/N","25 N/F","24 Z/N","36 N/Z","25 N/F","14 Z/N","14 N/Z","36 N/F"]},{"id":"69589","name":"Lương Ngọc Trung","team":"Team Đạt","hours":174.0,"off":2,"split":4,"n":21,"z":12,"f":7,"cls":"Lớp 2 · 16/12","s":["OFF","36 N/Z","24 N/F","14 N/Z","24 N/N","25 F/N","36 Z/N","14 Z/N","OFF","25 Z/N","24 Z/N","25 N/F","36 F/N","146 Z/N/F","14 Z/N","14 Z/N","36 N/F","36 Z/N","14 N/F","25 N/Z","6 N","24 N/Z"]},{"id":"222496","name":"Lưu Trọng Tín","team":"Team Đạt","hours":173.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 2 · 16/12","s":["36 N/Z","14 Z/N","146 N/F/N","24 N/F","14 Z/N","OFF","36 N/N","24 F/N","24 F/N","36 N/N","25 Z/N","14 N/F","36 N/Z","25 Z/N","6 N","24 Z/N","25 N/Z","14 N/Z","14 Z/N","24 F/N","OFF","25 Z/N"]},{"id":"173408","name":"Huỳnh Đức Lộc","team":"Team Đạt","hours":173.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 4 · 18/12","s":["14 N/Z","OFF","24 N/F","36 F/N","25 F/N","6 N","24 N/N","24 N/Z","36 Z/N","25 F/N","36 N/Z","14 N/Z","14 Z/N","146 N/F/N","25 N/Z","36 Z/N","14 N/Z","25 N/F","24 Z/N","24 N/N","24 Z/N","OFF"]},{"id":"236701","name":"Đỗ Khánh Vinh","team":"Team Đạt","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 4 · 18/12","s":["24 N/Z","OFF","146 F/N/Z","25 N/Z","14 N/F","25 Z/N","24 Z/N","25 F/N","36 N/N","24 N/F","36 N/F","14 N/Z","25 Z/N","36 Z/N","24 N/Z","14 N/F","36 N/N","6 N","36 Z/N","14 Z/N","OFF","14 N/Z"]},{"id":"53455","name":"Trần Tuấn Anh","team":"Team Đạt","hours":173.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 2 · 16/12","s":["24 N/F","36 N/Z","146 N/Z/N","14 F/N","14 N/Z","OFF","36 N/N","25 N/N","14 N/Z","25 N/Z","36 N/Z","14 N/F","25 N/Z","36 N/Z","24 N/F","24 Z/N","25 Z/N","24 N/F","OFF","6 N","14 N/F","24 Z/N"]},{"id":"166395","name":"Huỳnh Công Chính","team":"Team Đạt","hours":172.0,"off":2,"split":3,"n":22,"z":12,"f":6,"cls":"Lớp 3 · 17/12","s":["25 Z/N","24 N/N","146 Z/N/Z","14 N/Z","OFF","36 N/N","24 F/N","36 N/Z","14 N/F","25 N/Z","14 Z/N","25 N/F","36 Z/N","24 Z/N","24 N/Z","OFF","14 N/F","24 F/N","36 N/Z","36 N/F","14 N/Z","6 N"]},{"id":"60026","name":"Nguyễn Thị Thanh Trúc","team":"Team Đạt","hours":174.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 4 · 18/12","s":["14 N/F","OFF","36 Z/N","36 Z/N","24 N/F","36 N/Z","25 N/Z","14 N/N","36 F/N","24 N/F","14 N/N","24 Z/N","25 N/F","146 N/Z/N","25 N/Z","24 Z/N","24 Z/N","OFF","6 N","36 Z/N","25 N/Z","14 N/F"]},{"id":"235840","name":"Phan Hồng Minh Hạnh","team":"Team Đạt","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 1 · 14/12","s":["36 N/F","14 N/F","14 N/Z","25 F/N","36 Z/N","25 N/N","24 Z/N","OFF","24 Z/N","36 Z/N","24 Z/N","14 N/Z","24 F/N","146 N/F/N","24 F/N","OFF","25 N/Z","6 N","25 N/Z","14 N/Z","36 N/Z","36 Z/N"]},{"id":"92918","name":"Dương Thúy Phượng","team":"Team Đạt","hours":172.0,"off":2,"split":3,"n":22,"z":11,"f":7,"cls":"Lớp 2 · 16/12","s":["25 Z/N","14 N/F","146 F/N/Z","36 N/Z","24 Z/N","36 N/N","36 F/N","24 N/F","25 N/Z","14 N/F","14 N/Z","OFF","36 Z/N","25 Z/N","24 N/N","14 N/Z","6 N","36 Z/N","24 F/N","OFF","14 Z/N","24 F/N"]},{"id":"49382","name":"Trương Ngọc Dung","team":"Team Đạt","hours":174.0,"off":2,"split":4,"n":21,"z":13,"f":6,"cls":"Lớp 2 · 16/12","s":["36 N/Z","36 F/N","146 Z/N/Z","24 F/N","OFF","14 N/Z","36 N/N","6 N","25 N/Z","24 N/F","14 N/Z","OFF","25 Z/N","24 N/Z","36 Z/N","25 N/F","36 N/Z","24 Z/N","25 N/F","14 N/Z","14 N/Z","24 N/F"]},{"id":"33267","name":"Nguyễn Huỳnh Nhã Vy","team":"Team Đạt","hours":172.0,"off":2,"split":3,"n":22,"z":12,"f":6,"cls":"Lớp 1 · 14/12","s":["36 Z/N","36 N/N","146 N/Z/N","14 F/N","36 Z/N","24 Z/N","24 Z/N","25 Z/N","24 F/N","OFF","14 N/F","25 Z/N","36 N/Z","24 N/F","36 N/Z","25 F/N","24 N/F","OFF","14 Z/N","14 Z/N","24 Z/N","6 N"]},{"id":"167806","name":"Phạm Hữu Trí","team":"Team Đạt","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 4 · 18/12","s":["25 Z/N","14 N/Z","146 N/Z/N","24 N/F","14 N/F","14 Z/N","OFF","25 N/Z","36 N/N","36 N/F","24 N/F","36 Z/N","25 N/Z","24 N/F","OFF","24 N/Z","14 N/Z","6 N","36 Z/N","25 N/Z","24 Z/N","36 N/F"]},{"id":"75565","name":"Hà Hải Vân","team":"Team Đạt","hours":172.0,"off":2,"split":3,"n":21,"z":13,"f":6,"cls":"Lớp 1 · 14/12","s":["14 Z/N","25 F/N","24 N/F","24 Z/N","36 N/N","36 N/F","24 Z/N","14 N/F","14 N/F","25 Z/N","6 N","36 N/Z","24 Z/N","146 Z/N/Z","24 Z/N","25 Z/N","14 N/F","OFF","OFF","36 Z/N","24 Z/N","36 N/Z"]},{"id":"44184","name":"Quách Hoài Thương","team":"Team Đạt","hours":165.0,"off":3,"split":4,"n":22,"z":11,"f":5,"cls":"Lớp 3 · 17/12","s":["25 N/Z","24 Z/N","146 N/F/N","36 N/Z","25 N/Z","14 N/N","24 N/N","36 N/F","24 Z/N","OFF","25 N/Z","36 N/Z","14 N/F","25 N/Z","24 Z/N","OFF","OFF","36 F/N","24 Z/N","6 N","14 N/Z","14 N/F"]},{"id":"220870","name":"Nguyễn Thị Kim Loan","team":"Team Đạt","hours":172.0,"off":2,"split":3,"n":23,"z":11,"f":6,"cls":"Lớp 4 · 18/12","s":["36 Z/N","36 Z/N","24 N/F","36 N/Z","25 Z/N","24 Z/N","OFF","OFF","36 Z/N","36 Z/N","24 N/F","24 Z/N","14 Z/N","146 N/N/F","14 N/F","25 Z/N","14 F/N","6 N","14 N/F","14 Z/N","25 N/N","24 N/N"]},{"id":"42709","name":"Nguyễn Minh Phương","team":"Team Đạt","hours":174.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 4 · 18/12","s":["24 N/N","36 N/F","25 Z/N","14 N/Z","OFF","36 N/Z","25 N/Z","24 Z/N","36 Z/N","14 N/Z","36 F/N","25 N/Z","24 N/F","146 N/Z/N","14 N/F","6 N","24 Z/N","14 N/F","OFF","25 Z/N","36 N/N","14 N/F"]},{"id":"42236","name":"Nhâm Minh Quang","team":"Team Đạt","hours":172.0,"off":2,"split":3,"n":22,"z":12,"f":6,"cls":"Lớp 3 · 17/12","s":["24 Z/N","OFF","146 Z/N/Z","36 N/F","25 N/Z","24 N/N","25 N/Z","36 F/N","25 N/F","24 F/N","14 N/Z","14 N/Z","36 N/F","36 Z/N","14 Z/N","36 N/N","14 N/Z","24 N/F","OFF","6 N","24 Z/N","14 N/Z"]},{"id":"57385","name":"Nguyễn Thị Ngọc Bích","team":"Team Đạt","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 1 · 14/12","s":["36 N/Z","24 N/Z","24 N/F","36 F/N","36 N/N","25 N/F","14 Z/N","14 N/Z","25 N/Z","14 Z/N","OFF","14 Z/N","36 Z/N","146 Z/N/Z","24 F/N","25 N/Z","6 N","24 N/F","14 N/F","OFF","36 N/Z","25 N/N"]},{"id":"71517","name":"Lâm Thị Mỹ Chân","team":"Team Đạt","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 2 · 16/12","s":["OFF","25 N/F","24 N/F","25 Z/N","14 Z/N","25 N/Z","36 Z/N","24 N/F","14 Z/N","36 Z/N","25 F/N","36 N/N","14 N/Z","146 N/Z/N","14 N/Z","OFF","24 N/F","24 Z/N","14 N/Z","36 F/N","6 N","36 N/Z"]},{"id":"9934","name":"Phan Nguyệt Hồng","team":"Team Đạt","hours":174.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 1 · 14/12","s":["14 N/Z","24 N/Z","146 N/Z/N","24 Z/N","36 N/F","36 Z/N","25 N/Z","24 Z/N","25 N/F","24 N/F","OFF","25 N/Z","14 N/Z","24 F/N","25 N/F","36 N/N","14 N/Z","36 N/Z","36 N/N","6 N","14 N/F","OFF"]},{"id":"58969","name":"Phan Hiếu Trung","team":"Team Đạt","hours":172.0,"off":2,"split":3,"n":23,"z":11,"f":6,"cls":"Lớp 1 · 14/12","s":["14 N/Z","14 Z/N","36 N/F","24 N/F","36 N/N","36 F/N","24 Z/N","OFF","OFF","25 Z/N","24 N/N","25 Z/N","24 N/F","146 N/Z/N","36 N/F","14 N/Z","25 N/F","24 N/Z","14 Z/N","36 Z/N","14 N/Z","6 N"]},{"id":"99411","name":"Nguyễn Phước Tiến","team":"Team Đạt","hours":174.0,"off":2,"split":4,"n":21,"z":12,"f":7,"cls":"Lớp 3 · 17/12","s":["36 Z/N","25 N/Z","146 F/N/F","24 N/F","25 N/Z","14 N/Z","OFF","36 Z/N","14 Z/N","36 F/N","6 N","36 N/N","14 N/Z","24 F/N","OFF","25 N/Z","14 N/F","24 Z/N","36 N/Z","24 F/N","25 Z/N","24 Z/N"]},{"id":"32788","name":"Lý Minh Tài","team":"Team Đạt","hours":173.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 4 · 18/12","s":["24 F/N","25 N/N","36 Z/N","24 Z/N","OFF","25 F/N","14 N/F","25 N/Z","36 N/N","14 N/Z","14 N/Z","24 F/N","36 F/N","146 N/F/N","6 N","14 N/Z","25 Z/N","36 N/Z","24 N/Z","OFF","14 N/Z","24 Z/N"]},{"id":"159005","name":"Lê Thị Ngọc Duyên","team":"Team Đạt","hours":173.0,"off":2,"split":4,"n":22,"z":11,"f":7,"cls":"Lớp 1 · 14/12","s":["14 Z/N","25 F/N","36 Z/N","14 N/F","36 Z/N","36 Z/N","14 N/F","24 Z/N","24 N/N","OFF","6 N","14 Z/N","25 F/N","146 F/N/Z","25 N/Z","14 N/F","OFF","24 F/N","24 Z/N","24 N/N","25 N/Z","36 N/Z"]},{"id":"17775","name":"Lê Hoàng Dũng","team":"Team Đạt","hours":174.0,"off":2,"split":4,"n":22,"z":11,"f":7,"cls":"Lớp 4 · 18/12","s":["14 Z/N","25 Z/N","146 Z/N/F","36 Z/N","24 N/N","24 N/F","14 N/Z","25 N/F","36 Z/N","24 Z/N","OFF","25 N/F","24 F/N","24 N/F","OFF","36 N/Z","36 N/N","14 N/Z","36 N/Z","14 N/Z","6 N","25 F/N"]},{"id":"279816","name":"Lê Hoàng Mỹ Duyên","team":"Team Đạt","hours":173.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 1 · 14/12","s":["36 F/N","24 Z/N","146 N/F/N","25 N/Z","36 N/Z","14 N/Z","25 F/N","24 N/Z","24 Z/N","14 F/N","OFF","36 N/N","14 N/Z","24 N/Z","OFF","14 N/Z","25 F/N","14 N/N","6 N","25 N/Z","36 F/N","24 N/Z"]},{"id":"258165","name":"Thạch Nhựt","team":"Team Đạt","hours":174.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 4 · 18/12","s":["25 F/N","6 N","36 F/N","24 N/F","25 N/N","14 N/Z","25 N/F","14 Z/N","36 N/N","36 N/Z","24 N/F","OFF","36 N/Z","146 N/N/Z","14 Z/N","24 F/N","36 N/Z","14 Z/N","24 N/Z","24 Z/N","OFF","25 N/Z"]},{"id":"66842","name":"Lương Chí Dũng","team":"Team Đạt","hours":172.0,"off":2,"split":3,"n":23,"z":11,"f":6,"cls":"Lớp 3 · 17/12","s":["36 N/N","36 Z/N","25 Z/N","24 N/F","14 N/F","OFF","14 N/Z","36 N/Z","24 Z/N","OFF","36 Z/N","25 Z/N","24 N/F","146 N/F/N","36 Z/N","14 N/Z","24 Z/N","14 N/N","25 Z/N","24 N/F","14 F/N","6 N"]},{"id":"286652","name":"Vũ Tấn Quân","team":"Team Đạt","hours":181.0,"off":1,"split":4,"n":24,"z":12,"f":6,"cls":"Lớp 3 · 17/12","s":["36 F/N","14 N/Z","24 N/F","25 Z/N","14 N/Z","24 Z/N","14 N/Z","36 N/N","25 N/Z","24 Z/N","25 N/N","14 N/F","24 Z/N","146 N/F/N","36 F/N","36 N/Z","14 F/N","OFF","14 N/Z","25 N/Z","6 N","24 Z/N"]},{"id":"305684","name":"Trần Phương Chí Thành","team":"Team Đạt","hours":173.0,"off":2,"split":4,"n":21,"z":12,"f":7,"cls":"Lớp 2 · 16/12","s":["25 N/Z","14 Z/N","36 F/N","24 N/F","24 Z/N","OFF","36 N/N","14 N/Z","14 N/Z","25 N/Z","24 Z/N","OFF","24 N/F","146 Z/N/F","25 Z/N","14 N/F","36 Z/N","25 N/Z","6 N","14 N/F","36 N/F","24 Z/N"]},{"id":"298403","name":"Nguyễn Thị Huỳnh Hương","team":"Team Đạt","hours":47.5,"off":1,"split":1,"n":5,"z":4,"f":2,"cls":"","s":["OFF","25 Z/N","146 Z/N/F","36 N/F","14 N/Z","14 Z/N","Nghỉ việc","Nghỉ việc","Nghỉ việc","Nghỉ việc","Nghỉ việc","Nghỉ việc","Nghỉ việc","Nghỉ việc","Nghỉ việc","Nghỉ việc","Nghỉ việc","Nghỉ việc","Nghỉ việc","Nghỉ việc","Nghỉ việc","Nghỉ việc"]},{"id":"163271","name":"Tạ Thị Ngọc Vi","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 2 · 16/12","s":["36 F/N","14 Z/N","36 Z/N","25 Z/N","24 F/N","25 N/F","36 N/N","25 F/N","14 Z/N","24 Z/N","OFF","14 N/F","24 Z/N","146 N/F/N","14 N/Z","25 N/Z","24 Z/N","OFF","36 Z/N","6 N","36 N/Z","24 N/Z"]},{"id":"37230","name":"Phạm Minh Vương","team":"Team Khuyên","hours":172.0,"off":2,"split":3,"n":22,"z":12,"f":6,"cls":"Lớp 4 · 18/12","s":["24 N/F","36 Z/N","24 N/F","36 F/N","14 Z/N","OFF","25 N/N","24 N/Z","36 N/Z","25 N/Z","6 N","14 Z/N","36 N/Z","146 Z/N/F","36 F/N","14 N/F","25 Z/N","14 N/Z","24 Z/N","OFF","24 N/N","14 N/Z"]},{"id":"44684","name":"Võ Tô Vũ","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":21,"z":13,"f":6,"cls":"Lớp 3 · 17/12","s":["14 N/Z","OFF","24 N/F","36 F/N","24 Z/N","24 F/N","25 N/Z","36 N/Z","24 N/N","25 N/F","14 N/Z","36 N/Z","25 N/F","146 Z/N/Z","14 N/Z","36 N/Z","25 N/Z","24 F/N","OFF","6 N","24 Z/N","36 Z/N"]},{"id":"71206","name":"Trần Tiểu Ngọc","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":22,"z":11,"f":7,"cls":"Lớp 2 · 16/12","s":["14 N/Z","24 Z/N","146 Z/N/F","25 N/Z","24 Z/N","25 Z/N","36 N/F","14 Z/N","25 F/N","24 N/F","OFF","36 Z/N","14 N/Z","24 N/F","OFF","24 F/N","25 N/N","6 N","36 N/N","24 Z/N","14 N/F","36 N/Z"]},{"id":"162130","name":"Ong Trương Mỹ Trang","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 3 · 17/12","s":["36 N/F","14 Z/N","146 N/F/N","24 Z/N","25 Z/N","14 N/N","24 Z/N","36 N/Z","25 Z/N","24 N/F","OFF","36 F/N","25 N/F","36 Z/N","14 N/Z","OFF","36 N/F","6 N","25 N/Z","14 Z/N","24 Z/N","24 N/N"]},{"id":"177688","name":"Châu Mỹ Duyên","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":21,"z":12,"f":7,"cls":"Lớp 2 · 16/12","s":["36 F/N","36 Z/N","25 Z/N","24 N/F","24 Z/N","OFF","36 Z/N","14 N/Z","14 N/F","25 N/Z","24 N/F","24 Z/N","36 F/N","146 N/Z/N","25 N/Z","14 N/F","OFF","6 N","25 Z/N","36 N/F","24 N/Z","14 Z/N"]},{"id":"42716","name":"Bùi Thị Tươi","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":21,"z":12,"f":7,"cls":"Lớp 3 · 17/12","s":["14 Z/N","OFF","146 F/N/Z","24 Z/N","25 N/F","14 Z/N","14 Z/N","36 Z/N","24 N/N","6 N","25 N/Z","24 F/N","36 Z/N","25 Z/N","14 N/Z","25 N/F","24 Z/N","36 N/Z","14 N/F","OFF","36 N/F","36 N/F"]},{"id":"46236","name":"Trương Quách Thu Nguyệt","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 3 · 17/12","s":["24 Z/N","25 Z/N","24 Z/N","24 N/F","25 N/Z","36 F/N","24 N/Z","36 N/N","14 N/Z","OFF","6 N","14 N/Z","25 N/Z","146 N/N/F","36 N/F","24 N/Z","OFF","36 F/N","14 N/F","14 Z/N","25 Z/N","14 Z/N"]},{"id":"218031","name":"Phạm Ngọc Ánh","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":21,"z":12,"f":7,"cls":"Lớp 1 · 14/12","s":["14 F/N","24 N/Z","146 F/N/F","25 F/N","36 Z/N","14 Z/N","OFF","25 N/Z","14 N/F","OFF","36 N/Z","25 Z/N","14 Z/N","36 Z/N","24 Z/N","24 N/N","24 N/F","25 N/Z","6 N","36 Z/N","14 N/F","24 Z/N"]},{"id":"216696","name":"Nguyễn Vủ Bình","team":"Team Khuyên","hours":172.0,"off":2,"split":3,"n":22,"z":12,"f":6,"cls":"Lớp 1 · 14/12","s":["24 Z/N","OFF","146 N/Z/N","24 N/F","36 F/N","14 F/N","24 Z/N","OFF","25 N/F","36 Z/N","6 N","14 N/N","14 N/Z","24 N/F","25 F/N","36 N/Z","36 N/Z","24 Z/N","14 N/Z","25 N/Z","24 N/Z","36 N/Z"]},{"id":"235051","name":"Lê Anh Kiệt","team":"Team Khuyên","hours":172.0,"off":2,"split":3,"n":21,"z":12,"f":7,"cls":"Lớp 4 · 18/12","s":["24 F/N","14 Z/N","146 F/N/Z","36 N/Z","25 N/Z","14 N/Z","OFF","24 N/Z","36 F/N","14 F/N","14 N/N","25 F/N","36 N/Z","24 N/Z","24 N/F","25 N/Z","6 N","14 Z/N","OFF","24 N/F","36 N/Z","36 N/Z"]},{"id":"30258","name":"Phạm Thị Huyền Trang","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 1 · 14/12","s":["36 Z/N","25 N/Z","24 N/F","36 N/F","36 Z/N","25 N/Z","24 Z/N","14 N/N","OFF","24 N/Z","36 F/N","25 N/Z","14 N/Z","146 N/F/N","24 N/Z","14 Z/N","OFF","24 N/F","25 N/Z","14 N/Z","6 N","36 F/N"]},{"id":"173180","name":"Nguyễn Văn Giang","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 1 · 14/12","s":["24 N/Z","14 F/N","146 N/Z/N","25 F/N","36 N/N","24 N/F","14 N/F","24 Z/N","OFF","36 N/Z","6 N","14 Z/N","25 Z/N","36 N/Z","24 Z/N","36 N/F","25 N/Z","24 N/N","14 Z/N","25 F/N","14 N/Z","OFF"]},{"id":"162128","name":"Phạm Thị Thủy Tiên","team":"Team Khuyên","hours":172.0,"off":2,"split":3,"n":21,"z":13,"f":6,"cls":"Lớp 4 · 18/12","s":["36 N/Z","25 N/Z","24 N/F","36 Z/N","14 Z/N","24 Z/N","25 N/Z","24 N/F","36 N/F","24 Z/N","OFF","14 N/Z","24 F/N","146 Z/N/Z","14 Z/N","OFF","24 N/F","6 N","36 N/N","36 N/Z","14 Z/N","25 F/N"]},{"id":"204317","name":"Ngô Giang Hưng Phát","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 3 · 17/12","s":["24 Z/N","OFF","146 N/F/N","24 N/F","25 N/N","14 N/Z","25 N/Z","36 N/Z","14 Z/N","25 N/Z","14 N/N","OFF","36 F/N","24 N/Z","36 Z/N","25 F/N","14 N/Z","24 N/F","36 N/Z","24 Z/N","6 N","14 N/F"]},{"id":"193587","name":"Nguyễn Thành Trung","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 4 · 18/12","s":["36 N/F","24 Z/N","25 Z/N","14 N/Z","25 N/N","24 Z/N","OFF","25 N/Z","36 Z/N","25 F/N","24 N/F","24 N/Z","14 F/N","146 N/Z/N","36 N/Z","6 N","14 F/N","24 Z/N","14 N/Z","OFF","14 N/Z","36 N/F"]},{"id":"46237","name":"Trần Thị Mai Hương","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":21,"z":12,"f":7,"cls":"Lớp 1 · 14/12","s":["14 Z/N","25 N/Z","146 F/N/F","14 N/F","36 N/Z","36 N/Z","24 N/Z","OFF","24 N/Z","25 Z/N","6 N","24 N/N","36 N/F","24 N/Z","OFF","25 N/Z","24 N/F","36 N/Z","14 Z/N","14 N/F","36 Z/N","25 N/F"]},{"id":"199889","name":"Lưu Hoàng Nguyên","team":"Team Khuyên","hours":181.0,"off":1,"split":4,"n":23,"z":13,"f":6,"cls":"Lớp 1 · 14/12","s":["14 Z/N","25 N/Z","146 F/N/Z","24 N/F","36 N/N","14 N/N","24 N/Z","14 N/Z","OFF","14 F/N","36 N/Z","36 N/Z","25 N/Z","24 Z/N","25 F/N","6 N","14 N/Z","24 N/F","14 N/F","36 Z/N","24 N/Z","25 Z/N"]},{"id":"34810","name":"Nguyễn Đình Phước","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":21,"z":13,"f":6,"cls":"Lớp 2 · 16/12","s":["OFF","36 N/F","24 N/F","14 N/Z","14 N/F","25 N/Z","36 Z/N","25 Z/N","24 Z/N","24 N/F","24 N/F","OFF","36 Z/N","146 Z/N/Z","36 N/Z","14 N/F","14 Z/N","25 N/Z","6 N","36 N/N","24 Z/N","25 N/Z"]},{"id":"193965","name":"Nguyễn Thị Thu","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 1 · 14/12","s":["14 Z/N","25 N/Z","146 N/Z/N","14 F/N","36 Z/N","25 N/Z","24 F/N","25 F/N","14 N/Z","OFF","36 N/Z","24 Z/N","36 N/Z","24 N/Z","OFF","24 N/Z","24 N/F","6 N","36 N/N","25 N/Z","14 N/F","24 N/F"]},{"id":"218050","name":"Nguyễn Thị Hồng Lan","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 4 · 18/12","s":["36 Z/N","25 N/Z","146 N/Z/N","14 N/Z","25 N/F","36 N/F","24 N/N","OFF","36 N/N","14 N/Z","25 F/N","36 Z/N","14 N/Z","24 Z/N","OFF","14 N/Z","25 F/N","36 N/Z","24 F/N","6 N","24 F/N","24 N/Z"]},{"id":"73752","name":"Nguyễn Minh Tú","team":"Team Khuyên","hours":172.0,"off":2,"split":3,"n":22,"z":11,"f":7,"cls":"Lớp 1 · 14/12","s":["OFF","6 N","25 Z/N","24 Z/N","36 N/N","14 N/F","24 Z/N","14 N/N","25 Z/N","24 N/F","25 N/Z","14 N/F","36 F/N","146 Z/N/F","24 F/N","14 Z/N","36 Z/N","14 Z/N","36 Z/N","24 N/F","OFF","36 Z/N"]},{"id":"65547","name":"Hứa Thị Hoài Thương","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":22,"z":11,"f":7,"cls":"Lớp 3 · 17/12","s":["25 Z/N","14 N/Z","146 F/N/F","24 Z/N","14 N/Z","25 F/N","24 Z/N","36 Z/N","25 N/Z","14 N/N","OFF","36 Z/N","36 F/N","24 Z/N","24 N/N","24 Z/N","14 F/N","36 N/F","25 N/F","14 N/Z","OFF","6 N"]},{"id":"60698","name":"Nguyễn Hoàn Vũ","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 4 · 18/12","s":["36 Z/N","14 Z/N","36 F/N","14 F/N","OFF","24 N/F","25 Z/N","24 Z/N","36 Z/N","25 N/N","36 Z/N","14 N/N","24 N/F","146 N/Z/N","6 N","25 N/F","24 Z/N","OFF","36 N/Z","24 F/N","25 Z/N","14 N/Z"]},{"id":"53876","name":"Võ Thành Trung","team":"Team Khuyên","hours":172.0,"off":2,"split":3,"n":23,"z":11,"f":6,"cls":"Lớp 3 · 17/12","s":["36 N/N","24 Z/N","146 N/F/N","36 Z/N","14 N/F","36 N/F","24 F/N","36 Z/N","24 N/N","24 N/F","OFF","36 N/Z","25 N/Z","24 F/N","25 N/Z","24 Z/N","14 N/Z","OFF","14 Z/N","25 N/Z","6 N","14 Z/N"]},{"id":"201375","name":"Võ Minh Tuấn","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":22,"z":11,"f":7,"cls":"Lớp 2 · 16/12","s":["36 Z/N","25 N/Z","36 Z/N","24 N/F","14 N/F","OFF","36 N/N","25 N/F","14 N/Z","36 N/F","14 Z/N","25 N/Z","14 N/F","146 F/N/Z","14 Z/N","36 Z/N","24 F/N","25 N/Z","6 N","24 N/N","OFF","24 Z/N"]},{"id":"252969","name":"Nguyễn Huỳnh Hưng","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 1 · 14/12","s":["25 N/Z","14 N/Z","24 N/F","36 N/Z","36 N/N","36 N/Z","24 F/N","OFF","25 F/N","36 N/F","24 Z/N","OFF","14 Z/N","146 N/F/N","36 N/F","14 N/Z","25 Z/N","14 N/Z","24 N/Z","14 N/Z","6 N","25 N/Z"]},{"id":"222706","name":"Nguyễn Thị Thùy Trang","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 2 · 16/12","s":["OFF","14 N/Z","24 N/Z","14 F/N","25 N/N","36 Z/N","36 Z/N","14 N/N","24 Z/N","25 F/N","14 N/Z","25 N/F","36 N/F","146 N/F/N","24 Z/N","OFF","24 N/F","36 N/Z","6 N","24 Z/N","36 N/Z","25 Z/N"]},{"id":"60289","name":"Hồ Thị Thủy","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":21,"z":12,"f":7,"cls":"Lớp 3 · 17/12","s":["24 Z/N","25 N/F","146 F/N/F","36 Z/N","14 N/Z","OFF","25 N/Z","36 N/F","14 N/Z","24 Z/N","14 Z/N","25 Z/N","24 F/N","25 F/N","24 Z/N","14 Z/N","6 N","14 N/N","OFF","24 N/F","36 N/Z","36 Z/N"]},{"id":"35796","name":"Trang Thị Thanh Thủy","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":21,"z":13,"f":6,"cls":"Lớp 1 · 14/12","s":["25 N/N","36 F/N","146 F/N/Z","24 N/F","36 N/Z","36 Z/N","25 N/Z","14 N/Z","OFF","14 F/N","24 N/F","25 N/F","36 N/Z","24 Z/N","OFF","36 Z/N","6 N","24 Z/N","25 N/Z","14 Z/N","14 Z/N","14 N/Z"]},{"id":"200425","name":"Đặng Thị Thu Hằng","team":"Team Khuyên","hours":163.0,"off":3,"split":3,"n":21,"z":11,"f":6,"cls":"Lớp 4 · 18/12","s":["25 N/Z","14 N/F","36 F/N","24 N/F","25 N/Z","24 Z/N","24 N/N","14 Z/N","36 N/F","36 Z/N","25 N/Z","24 N/F","14 N/Z","146 N/F/N","36 Z/N","14 N/Z","OFF","OFF","OFF","6 N","24 Z/N","14 N/Z"]},{"id":"228151","name":"Trần Thị Như Ý","team":"Team Khuyên","hours":172.0,"off":2,"split":3,"n":22,"z":12,"f":6,"cls":"Lớp 2 · 16/12","s":["36 N/F","36 Z/N","24 N/F","36 F/N","24 Z/N","OFF","36 Z/N","24 N/F","25 N/Z","14 Z/N","14 N/Z","24 Z/N","14 N/Z","146 N/Z/N","14 N/F","OFF","25 N/Z","14 N/Z","25 N/F","24 Z/N","36 N/N","6 N"]},{"id":"213276","name":"Trần Minh Thông","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 2 · 16/12","s":["24 N/F","OFF","25 N/Z","14 N/Z","24 F/N","25 N/N","36 N/N","25 N/Z","14 Z/N","OFF","36 N/F","14 N/F","24 Z/N","146 F/N/Z","25 Z/N","6 N","14 N/F","24 Z/N","14 N/Z","36 Z/N","24 Z/N","36 N/Z"]},{"id":"59628","name":"Nguyễn Thị Thủy Tiên","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 3 · 17/12","s":["6 N","36 Z/N","24 N/F","24 N/F","14 N/Z","24 N/N","25 N/F","36 F/N","25 N/Z","14 Z/N","14 N/N","OFF","24 Z/N","146 N/Z/N","24 N/Z","25 N/Z","24 Z/N","36 F/N","36 N/Z","25 N/F","14 N/Z","OFF"]},{"id":"223116","name":"Nguyễn Lê Yến Vy","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 3 · 17/12","s":["6 N","14 N/Z","24 Z/N","24 N/F","OFF","25 N/N","14 N/F","36 Z/N","24 Z/N","25 N/Z","14 N/Z","OFF","24 N/F","146 N/F/N","36 Z/N","25 Z/N","24 F/N","36 Z/N","14 Z/N","14 N/Z","25 N/Z","36 N/F"]},{"id":"175215","name":"Danh Ngọc Huệ","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":21,"z":13,"f":6,"cls":"Lớp 2 · 16/12","s":["14 N/F","36 Z/N","146 Z/N/Z","36 F/N","14 Z/N","14 N/Z","36 F/N","24 N/F","25 N/Z","24 N/N","OFF","25 Z/N","24 Z/N","25 Z/N","24 N/F","24 Z/N","36 N/F","14 N/Z","6 N","25 N/Z","14 N/Z","OFF"]},{"id":"171837","name":"Lê Anh Tuấn","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 3 · 17/12","s":["25 N/Z","14 Z/N","25 F/N","14 N/Z","25 N/F","36 N/N","24 Z/N","36 N/F","14 N/F","25 Z/N","36 Z/N","6 N","24 N/F","146 N/Z/N","36 N/Z","24 Z/N","24 Z/N","OFF","24 Z/N","36 N/F","14 N/Z","OFF"]},{"id":"60030","name":"Nguyễn Văn Thành","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":21,"z":12,"f":7,"cls":"Lớp 4 · 18/12","s":["25 N/Z","24 F/N","146 F/N/F","14 Z/N","OFF","36 N/Z","25 N/Z","24 Z/N","36 F/N","24 Z/N","14 Z/N","36 N/N","25 Z/N","24 N/F","OFF","36 Z/N","14 Z/N","6 N","25 N/F","24 Z/N","36 Z/N","24 N/F"]},{"id":"231195","name":"Đỗ Ngọc Như Sương","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 2 · 16/12","s":["24 N/N","14 N/Z","146 Z/N/F","36 F/N","25 N/Z","14 Z/N","36 Z/N","14 N/F","OFF","36 F/N","24 N/F","6 N","36 Z/N","25 Z/N","14 Z/N","OFF","25 N/Z","14 N/Z","36 Z/N","24 Z/N","25 F/N","24 N/N"]},{"id":"40917","name":"Phạm Thị Phương Thảo","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 4 · 18/12","s":["14 N/F","OFF","25 Z/N","36 N/Z","14 N/F","25 N/N","24 Z/N","14 N/F","36 Z/N","36 F/N","25 Z/N","24 N/Z","24 Z/N","146 N/F/N","6 N","24 F/N","14 N/Z","25 Z/N","36 Z/N","14 Z/N","OFF","24 N/Z"]},{"id":"277157","name":"Huỳnh Bá Điền","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 2 · 16/12","s":["25 N/Z","36 N/N","146 Z/N/Z","24 F/N","OFF","6 N","36 Z/N","25 Z/N","24 Z/N","14 Z/N","14 N/N","36 N/Z","25 N/Z","36 F/N","14 N/F","14 Z/N","OFF","24 N/F","24 F/N","36 F/N","24 Z/N","25 N/Z"]},{"id":"35156","name":"Trần Huỳnh Quang Dũng","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 4 · 18/12","s":["OFF","25 N/F","146 N/Z/N","36 N/Z","24 Z/N","36 Z/N","14 N/F","OFF","36 N/N","24 N/F","14 N/F","25 N/Z","24 N/F","25 N/Z","14 Z/N","14 N/Z","36 N/N","24 N/F","24 Z/N","36 Z/N","25 N/Z","6 N"]},{"id":"42477","name":"Lê Thuỳ Dung","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":21,"z":13,"f":6,"cls":"Lớp 4 · 18/12","s":["OFF","14 N/F","146 Z/N/Z","24 N/F","25 N/Z","24 Z/N","24 N/Z","25 Z/N","36 Z/N","14 N/Z","6 N","36 Z/N","14 N/F","24 N/Z","36 F/N","36 N/N","25 Z/N","14 Z/N","14 N/Z","OFF","36 N/F","25 F/N"]},{"id":"206416","name":"Đào Thanh Tùng","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":22,"z":11,"f":7,"cls":"Lớp 4 · 18/12","s":["25 F/N","36 F/N","24 N/F","24 N/Z","OFF","36 N/N","14 N/Z","25 N/N","36 N/Z","14 N/Z","24 F/N","25 Z/N","14 Z/N","146 Z/N/F","24 N/Z","6 N","24 N/F","OFF","14 N/F","25 N/Z","36 N/Z","24 Z/N"]},{"id":"249701","name":"Lê Thị Ngọc Huyền","team":"Team Khuyên","hours":172.0,"off":2,"split":3,"n":21,"z":13,"f":6,"cls":"Lớp 2 · 16/12","s":["36 Z/N","24 Z/N","146 N/F/N","14 F/N","25 N/F","6 N","36 Z/N","24 N/Z","14 Z/N","OFF","25 F/N","24 Z/N","14 Z/N","24 Z/N","36 N/Z","36 F/N","36 Z/N","24 N/F","14 Z/N","25 N/Z","24 N/Z","OFF"]},{"id":"277152","name":"Ngô Từ Diệu Vy","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 3 · 17/12","s":["25 N/Z","24 N/N","146 F/N/Z","25 Z/N","14 N/Z","14 N/Z","OFF","36 F/N","24 N/Z","14 N/Z","14 Z/N","25 N/F","14 F/N","24 N/Z","25 Z/N","36 N/N","36 Z/N","24 F/N","24 Z/N","OFF","6 N","36 F/N"]},{"id":"243340","name":"Đỗ Nguyễn Tú Quyên","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 1 · 14/12","s":["OFF","36 F/N","25 Z/N","24 Z/N","36 Z/N","25 Z/N","14 Z/N","OFF","25 N/Z","36 N/N","24 N/F","14 N/Z","24 N/F","146 N/Z/N","14 N/Z","25 N/Z","14 N/Z","6 N","36 F/N","36 Z/N","14 N/F","24 N/F"]},{"id":"71644","name":"Lý Phương Dung","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":21,"z":12,"f":7,"cls":"Lớp 3 · 17/12","s":["14 N/F","25 N/N","24 Z/N","14 Z/N","OFF","36 F/N","14 Z/N","36 N/Z","24 F/N","24 Z/N","24 N/F","OFF","36 Z/N","146 F/N/Z","25 N/F","14 N/Z","36 Z/N","24 Z/N","25 N/Z","6 N","25 F/N","24 Z/N"]},{"id":"175625","name":"Huỳnh Thị Thúy Phượng","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":22,"z":11,"f":7,"cls":"Lớp 4 · 18/12","s":["36 Z/N","6 N","14 N/Z","36 N/F","14 N/Z","14 N/Z","OFF","14 F/N","36 N/N","25 N/Z","24 Z/N","14 Z/N","25 N/F","146 F/N/F","25 N/N","24 Z/N","24 N/F","36 Z/N","24 Z/N","OFF","24 Z/N","25 F/N"]},{"id":"169279","name":"Nguyễn Bảo Trân","team":"Team Khuyên","hours":173.0,"off":2,"split":4,"n":21,"z":13,"f":6,"cls":"Lớp 2 · 16/12","s":["14 Z/N","14 Z/N","146 F/N/Z","25 Z/N","14 Z/N","25 N/Z","36 F/N","24 N/Z","OFF","36 Z/N","14 N/Z","36 N/N","25 F/N","24 F/N","25 Z/N","24 Z/N","36 N/F","6 N","24 N/Z","24 F/N","OFF","14 N/Z"]},{"id":"310885","name":"Hoàng Nhật Minh","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":23,"z":11,"f":6,"cls":"Lớp 1 · 14/12","s":["25 N/N","14 F/N","146 N/Z/N","25 N/Z","36 N/N","14 N/Z","OFF","25 Z/N","24 Z/N","36 Z/N","24 Z/N","14 N/F","36 Z/N","25 N/Z","24 N/F","36 Z/N","24 N/F","14 F/N","OFF","36 F/N","6 N","24 Z/N"]},{"id":"308200","name":"Lưu Nguyễn Ngọc Tân","team":"Team Khuyên","hours":174.0,"off":2,"split":4,"n":22,"z":12,"f":6,"cls":"Lớp 4 · 18/12","s":["14 N/Z","36 N/N","24 N/F","25 N/Z","24 Z/N","OFF","25 N/Z","24 Z/N","36 Z/N","36 F/N","25 Z/N","14 N/Z","25 F/N","146 N/Z/N","36 N/Z","14 N/F","36 N/Z","14 N/F","OFF","6 N","14 N/F","24 Z/N"]}];
+
+    const TASK_NAMES = { N: "Nghe", Z: "Chat Zalo", F: "Chat FB + comment" };
+    const SHIFT_PARTS = {
+      "14": ["Ca 1", "Ca 4"],
+      "24": ["Ca 2", "Ca 4"],
+      "25": ["Ca 2", "Ca 5"],
+      "36": ["Ca 3", "Ca 6"],
+      "6": ["Ca 6"],
+      "146": ["Ca 1", "Ca 4", "Ca 6"]
+    };
+
+    function buildShiftsForEmployee(emp) {
+      const clsMatch = emp.cls.match(/(\d{2}\/\d{2})/);
+      const empClassShortDate = clsMatch ? clsMatch[1] : "";
+
+      return DATES_META.map((meta, idx) => {
+        const raw = emp.s[idx] || "OFF";
+        const parts = raw.split(" ");
+        const code = parts[0] || "OFF";
+        const taskCodes = (parts[1] || "").split("/").filter(Boolean);
+        const shiftPartNames = SHIFT_PARTS[code] || [];
+        const shortDate = meta.date.slice(8, 10) + "/" + meta.date.slice(5, 7);
+        const isMyClassDay = empClassShortDate && shortDate === empClassShortDate;
+
+        let time = "Nghỉ nguyên ngày";
+        let tasks = "Không có ca làm việc";
+        let hours = 0;
+        const tags = [];
+        let note = "";
+
+        if (code === "OFF" || code === "Nghỉ") {
+          tags.push("OFF");
+          if (raw.startsWith("Nghỉ") && raw !== "OFF") {
+            time = raw;
+            note = raw;
+          }
+        } else if (code === "MC") {
+          time = "Làm MC Livestream";
+          tasks = "MC Livestream (không xếp ca)";
+          note = "MC Livestream";
+        } else {
+          if (code === "14") {
+            time = meta.hasClass ? "08:00–12:00 & 12:30–17:00" : "08:00–11:30 & 12:30–17:00";
+            hours = 8.0;
+            if (meta.hasClass) note = "Ngày có lớp: Ca 14 làm tới 12:00";
+          } else if (code === "24") {
+            time = "08:00–12:30 & 13:30–17:00";
+            hours = 8.0;
+          } else if (code === "25") {
+            time = "08:00–12:30 & 16:00–21:30";
+            hours = 10.0;
+            tags.push("SPLIT");
+            note = "Ca gãy (nghỉ giữa ca 12:30–16:00)";
+          } else if (code === "36") {
+            hours = 9.0;
+            if (isMyClassDay) {
+              time = "Học 08:30–12:00 · Ca 3: 12:00–16:00 · Ca 6: 17:00–21:30";
+              tags.push("CLASS");
+              note = `Đi học ${emp.cls} (8:30–12:00), vào ca 3 lúc 12:00`;
+            } else {
+              time = "11:30–16:00 & 17:00–21:30";
+            }
+          } else if (code === "6") {
+            time = "17:00–21:30";
+            hours = 4.5;
+            note = "Ca đơn buổi tối";
+          } else if (code === "146") {
+            time = "08:00–11:30 & 12:30–17:00 & 17:00–21:30";
+            hours = 12.5;
+            tags.push("DOUBLE_LIVE");
+            note = "Ngày LIVE · Đúp ca 146";
+          }
+
+          const taskList = taskCodes.map((tc, i) => {
+            const pName = shiftPartNames[i] || `Phần ${i + 1}`;
+            return `${pName}: ${TASK_NAMES[tc] || tc}`;
+          });
+          if (isMyClassDay) {
+            tasks = `Học ${emp.cls.split("·")[0].trim()} (sáng) · ` + taskList.join(" · ");
+          } else {
+            tasks = taskList.join(" · ");
+          }
+        }
+
+        if (meta.live && code !== "OFF" && code !== "Nghỉ") {
+          tags.push("LIVE");
+          if (!note.includes("LIVE")) note = note ? `Ngày LIVE · ${note}` : "Ngày LIVE";
+        }
+        if (tags.length === 0) tags.push("NORMAL");
+
+        const empOverrides = (state.overrides && state.overrides[emp.id]) || {};
+        const ov = empOverrides[meta.date];
+        if (ov) {
+          const calc = computeShiftFromCas(ov.cas, ov.taskMap, meta.hasClass, isMyClassDay, emp.cls);
+          const mergedNote = ov.note ? ov.note : (note ? `${note} (Đã đổi ca)` : "Đã đổi ca");
+          return {
+            date: meta.date,
+            dow: meta.dow,
+            raw: calc.raw,
+            code: calc.code,
+            time: calc.time,
+            tasks: calc.tasks,
+            hours: calc.hours,
+            tags: calc.tags.concat(meta.live && calc.code !== "OFF" ? ["LIVE"] : []),
+            note: mergedNote,
+            isEdited: true,
+            cas: ov.cas,
+            taskMap: ov.taskMap
+          };
+        }
+
+        return { date: meta.date, dow: meta.dow, raw, code, time, tasks, hours, tags, note, isEdited: false, cas: code === "OFF" || code === "Nghỉ" || code === "MC" ? [] : code.split(""), taskMap: {} };
+      });
+    }
+
+    function computeShiftFromCas(cas, taskMap = {}, hasClass = false, isMyClassDay = false, clsText = "") {
+      const sorted = [...cas].sort((a, b) => Number(a) - Number(b));
+      if (sorted.length === 0) {
+        return {
+          raw: "OFF",
+          code: "OFF",
+          time: "Nghỉ nguyên ngày",
+          tasks: "Không có ca làm việc",
+          hours: 0,
+          tags: ["OFF"]
+        };
+      }
+
+      const code = sorted.join("");
+      let timeParts = [];
+      let totalHours = 0;
+
+      if (code === "24") {
+        timeParts = ["08:00–12:30", "13:30–17:00"];
+        totalHours = 8.0;
+      } else if (code === "14" && hasClass) {
+        timeParts = ["08:00–12:00", "12:30–17:00"];
+        totalHours = 8.0;
+      } else if (code === "36" && isMyClassDay) {
+        timeParts = ["Học 08:30–12:00", "Ca 3: 12:00–16:00", "Ca 6: 17:00–21:30"];
+        totalHours = 9.0;
+      } else {
+        const has2And4 = sorted.includes("2") && sorted.includes("4");
+        sorted.forEach(c => {
+          if (c === "4" && has2And4) {
+            timeParts.push("13:30–17:00");
+            totalHours += 3.5;
+          } else if (SINGLE_CA_INFO[c]) {
+            timeParts.push(SINGLE_CA_INFO[c].time);
+            totalHours += SINGLE_CA_INFO[c].hours;
+          }
+        });
+      }
+
+      const taskCodes = sorted.map(c => taskMap[c] || "N");
+      const taskText = sorted.map((c, idx) => `Ca ${c}: ${TASK_NAMES[taskCodes[idx]] || "Nghe"}`).join(" · ");
+      const raw = `${code} ${taskCodes.join("/")}`;
+
+      const tags = [];
+      if (code === "25") tags.push("SPLIT");
+      if (code === "146") tags.push("DOUBLE_LIVE");
+      if (isMyClassDay && code === "36") tags.push("CLASS");
+      if (tags.length === 0) tags.push("NORMAL");
+
+      return {
+        raw,
+        code,
+        time: timeParts.join(" & "),
+        tasks: isMyClassDay && clsText ? `Học ${clsText.split("·")[0].trim()} · ${taskText}` : taskText,
+        hours: totalHours,
+        tags
+      };
+    }
+
+
+    const FOUR_HOUR_SLOTS = [0, 4, 8, 12, 16, 20];
+    const STORAGE_KEY = "shift_notifier_167806_state";
+
+    const SINGLE_CA_INFO = {
+      "1": { time: "08:00–11:30", hours: 3.5 },
+      "2": { time: "08:00–12:30", hours: 4.5 },
+      "3": { time: "11:30–16:00", hours: 4.5 },
+      "4": { time: "12:30–17:00", hours: 4.5 },
+      "5": { time: "16:00–21:30", hours: 5.5 },
+      "6": { time: "17:00–21:30", hours: 4.5 }
+    };
+
+    let state = {
+      selectedEmployeeId: "167806",
+      remindersEnabled: true,
+      notifyOff: false,
+      soundEnabled: true,
+      filter: "ALL",
+      search: "",
+      userSearch: "",
+      userTeam: "ALL",
+      overrides: {},
+      swapHistory: {},
+      logs: [],
+      firedKeys: []
+    };
+
+    let EMPLOYEE = EMPLOYEES.find(e => e.id === "167806") || EMPLOYEES[0];
+    let SHIFTS = buildShiftsForEmployee(EMPLOYEE);
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) { /* ignore storage errors */ }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          selectedEmployeeId: state.selectedEmployeeId,
+          remindersEnabled: state.remindersEnabled,
+          notifyOff: state.notifyOff,
+          soundEnabled: state.soundEnabled,
+          overrides: state.overrides,
+          swapHistory: state.swapHistory,
+          logs: state.logs.slice(0, 30),
+          firedKeys: state.firedKeys.slice(-50)
+        }));
+      } catch (e) { /* ignore storage errors */ }
+    }
+
+    function formatShortDate(iso) {
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}`;
+    }
+
+    function formatFullDate(iso) {
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function parseLocalDate(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d, 0, 0, 0, 0);
+    }
+
+    function toIsoDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function playChime() {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.36);
+        });
+      } catch (e) { /* ignore audio errors */ }
+    }
+
+    function showToast(title, body, isTest = false) {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "pointer-events-auto bg-slate-900 text-white rounded-2xl p-4 shadow-xl border border-slate-700 transition-all duration-300";
+      el.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-blue-300">${isTest ? "🔔 THÔNG BÁO THỬ NGHIỆM" : "🔔 NHẮC LỊCH CA NGÀY MAI"}</p>
+            <p class="text-sm font-bold mt-0.5">${title}</p>
+            <p class="text-xs text-slate-300 mt-1 whitespace-pre-line">${body}</p>
+          </div>
+          <button type="button" class="close-toast text-slate-400 hover:text-white text-xs px-1.5 py-0.5">✕</button>
+        </div>
+      `;
+      el.querySelector(".close-toast").addEventListener("click", () => el.remove());
+      container.appendChild(el);
+      setTimeout(() => {
+        if (el.parentNode) el.remove();
+      }, 9000);
+    }
+
+    function triggerNotification(shift, slotLabel, isTest = false) {
+      const title = shift.code === "OFF"
+        ? `Ngày mai ${formatShortDate(shift.date)} (${shift.dow}): OFF`
+        : `Ca ${shift.raw} · ${shift.dow} ${formatShortDate(shift.date)}`;
+      const body = `${EMPLOYEE.name} (${EMPLOYEE.id}) · ${shift.time}\n${shift.tasks}${shift.note ? "\n📌 " + shift.note : ""}`;
+
+      showToast(title, body, isTest);
+      playChime();
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(isTest ? `[Thử] ${title}` : title, { body });
+        } catch (e) { /* ignore if blocked in iframe */ }
+      }
+
+      const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+      state.logs.unshift({
+        time: nowStr,
+        label: isTest ? "Thử nghiệm" : `Mốc ${slotLabel}`,
+        title
+      });
+      saveState();
+      renderLogs();
+    }
+
+    function getNextTriggerInfo() {
+      if (!state.remindersEnabled) return null;
+      const now = new Date();
+      let best = null;
+
+      for (const shift of SHIFTS) {
+        if (shift.code === "OFF" && !state.notifyOff) continue;
+        const shiftDay = parseLocalDate(shift.date);
+        const dayBefore = new Date(shiftDay.getTime() - 24 * 60 * 60 * 1000);
+
+        for (const hour of FOUR_HOUR_SLOTS) {
+          const trigger = new Date(dayBefore.getFullYear(), dayBefore.getMonth(), dayBefore.getDate(), hour, 0, 0, 0);
+          if (trigger > now) {
+            if (!best || trigger < best.trigger) {
+              best = { trigger, shift, hour };
+            }
+          }
+        }
+      }
+      return best;
+    }
+
+    function updateCountdownAndCheckTick() {
+      const timeEl = document.getElementById("nextReminderTime");
+      const cdEl = document.getElementById("nextReminderCountdown");
+      const targetTitleEl = document.getElementById("nextTargetShiftTitle");
+      const targetDetailEl = document.getElementById("nextTargetShiftDetail");
+
+      const info = getNextTriggerInfo();
+      if (!info) {
+        timeEl.textContent = state.remindersEnabled ? "Đã hết lịch trong tháng" : "Đang tạm tắt thông báo";
+        cdEl.textContent = state.remindersEnabled ? "Hoàn tất lịch 10/12 – 31/12/2026" : "Bật công tắc để nhận nhắc mỗi 4 tiếng";
+        targetTitleEl.textContent = "--";
+        targetDetailEl.textContent = "--";
+        return;
+      }
+
+      const t = info.trigger;
+      const hh = String(t.getHours()).padStart(2, "0");
+      const dd = String(t.getDate()).padStart(2, "0");
+      const mm = String(t.getMonth() + 1).padStart(2, "0");
+      const yyyy = t.getFullYear();
+      timeEl.textContent = `${hh}:00 · ${dd}/${mm}/${yyyy}`;
+
+      const diffMs = t.getTime() - Date.now();
+      const totalSec = Math.max(0, Math.floor(diffMs / 1000));
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      const parts = [];
+      if (days > 0) parts.push(`${days} ngày`);
+      parts.push(`${String(hrs).padStart(2, "0")}g ${String(mins).padStart(2, "0")}p ${String(secs).padStart(2, "0")}s`);
+      cdEl.textContent = `Còn ${parts.join(" ")} nữa`;
+
+      const s = info.shift;
+      targetTitleEl.textContent = s.code === "OFF"
+        ? `${s.dow} ${formatShortDate(s.date)} · OFF`
+        : `${s.dow} ${formatShortDate(s.date)} · Ca ${s.raw} (${s.hours}h)`;
+      targetDetailEl.textContent = `${s.time} · ${s.tasks}`;
+
+      // Check if current time matches a 4-hour slot on D-1
+      const now = new Date();
+      const currentHour = now.getHours();
+      if (now.getMinutes() === 0 && FOUR_HOUR_SLOTS.includes(currentHour)) {
+        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const tomorrowIso = toIsoDate(tomorrow);
+        const targetShift = SHIFTS.find(item => item.date === tomorrowIso);
+        if (targetShift && (targetShift.code !== "OFF" || state.notifyOff)) {
+          const key = `${tomorrowIso}_${currentHour}`;
+          if (!state.firedKeys.includes(key)) {
+            state.firedKeys.push(key);
+            triggerNotification(targetShift, `${String(currentHour).padStart(2, "0")}:00`, false);
+          }
+        }
+      }
+    }
+
+    function renderShifts() {
+      const grid = document.getElementById("shiftsGrid");
+      const now = new Date();
+      const todayIso = toIsoDate(now);
+      const tomorrowIso = toIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+      const q = state.search.trim().toLowerCase();
+
+      const filtered = SHIFTS.filter(s => {
+        if (state.filter === "UPCOMING" && s.date < todayIso) return false;
+        if (state.filter === "SPLIT" && !s.tags.includes("SPLIT")) return false;
+        if (state.filter === "LIVE" && !s.tags.includes("LIVE") && !s.tags.includes("DOUBLE_LIVE")) return false;
+        if (state.filter === "CLASS" && !s.tags.includes("CLASS")) return false;
+        if (state.filter === "OFF" && s.code !== "OFF") return false;
+        if (q) {
+          const hay = `${formatFullDate(s.date)} ${s.dow} ${s.raw} ${s.time} ${s.tasks} ${s.note}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center border border-slate-200 text-sm text-slate-500">Không tìm thấy ca làm việc phù hợp.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(s => {
+        const isToday = s.date === todayIso;
+        const isTomorrow = s.date === tomorrowIso;
+        const isOff = s.code === "OFF";
+        const isDouble = s.tags.includes("DOUBLE_LIVE");
+        const isClass = s.tags.includes("CLASS");
+
+        let cardBg = "bg-white border-slate-200/80";
+        if (isOff) cardBg = "bg-slate-100/90 border-slate-200";
+        else if (isDouble) cardBg = "bg-orange-50/80 border-orange-200";
+        else if (isClass) cardBg = "bg-amber-50/80 border-amber-200";
+        else if (isTomorrow) cardBg = "bg-blue-50/70 border-blue-200";
+
+        let badges = "";
+        if (s.isEdited) badges += `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-violet-100 text-violet-800">Đã đổi ca</span>`;
+        if (isToday) badges += `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-600 text-white">Hôm nay</span>`;
+        if (isTomorrow) badges += `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-600 text-white">Ngày mai · Đang nhắc</span>`;
+        if (s.tags.includes("SPLIT")) badges += `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-800">Ca gãy</span>`;
+        if (isDouble) badges += `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-orange-200 text-orange-900">Đúp LIVE</span>`;
+        else if (s.tags.includes("LIVE")) badges += `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-100 text-rose-700">LIVE</span>`;
+        if (isClass) badges += `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-yellow-200 text-yellow-900">Lớp 4</span>`;
+
+        const empHistCount = ((state.swapHistory && state.swapHistory[EMPLOYEE.id] && state.swapHistory[EMPLOYEE.id][s.date]) || []).length;
+        const histBtnHtml = `
+          <button type="button" data-hist-date="${s.date}" title="Lịch sử đổi ca ngày ${formatShortDate(s.date)}" class="card-history-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-semibold transition ${empHistCount > 0 ? "border-violet-300 bg-violet-50 text-violet-700 hover:bg-violet-100" : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3 shrink-0">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4.5" />
+              <path d="M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v3" />
+              <path d="M9 5h6" />
+              <path d="M8 10h4" />
+              <path d="M8 14h2.5" />
+              <circle cx="17" cy="17" r="4.5" />
+              <path d="M17 15v2.2l1.4.8" />
+            </svg>
+            <span>${empHistCount > 0 ? `Lịch sử (${empHistCount})` : "Lịch sử đổi"}</span>
+          </button>
+        `;
+
+        return `
+          <div role="button" tabindex="0" data-date="${s.date}" class="shift-card cursor-pointer text-left rounded-2xl p-4 border shadow-sm hover:shadow-md transition ${cardBg}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-sm font-bold text-slate-900">${s.dow}, ${formatShortDate(s.date)}</span>
+                  ${badges}
+                  ${histBtnHtml}
+                </div>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg shrink-0 ${isOff ? "bg-slate-200 text-slate-700" : "bg-blue-50 text-blue-700"}">
+                ${isOff ? "OFF" : `Ca ${s.raw} (${s.hours}h)`}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-800 mt-2">${s.time}</p>
+            <p class="text-xs text-slate-600 mt-1">${s.tasks}</p>
+            ${s.note ? `<p class="text-[11px] font-medium text-amber-700 mt-1.5">📌 ${s.note}</p>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".card-history-btn").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          openSwapHistoryModal(btn.dataset.histDate);
+        });
+      });
+
+      grid.querySelectorAll(".shift-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const shift = SHIFTS.find(x => x.date === card.dataset.date);
+          if (shift) openDetailModal(shift);
+        });
+        card.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            const shift = SHIFTS.find(x => x.date === card.dataset.date);
+            if (shift) openDetailModal(shift);
+          }
+        });
+      });
+    }
+
+    function renderLogs() {
+      const list = document.getElementById("notificationLogList");
+      if (state.logs.length === 0) {
+        list.innerHTML = `<p class="text-slate-400 italic">Chưa có thông báo nào được ghi nhận trong phiên này.</p>`;
+        return;
+      }
+      list.innerHTML = state.logs.slice(0, 12).map(log => `
+        <div class="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg bg-slate-50 border border-slate-100">
+          <span class="font-medium text-slate-800 truncate">${log.title}</span>
+          <span class="text-[11px] text-slate-500 shrink-0">${log.label} · ${log.time}</span>
+        </div>
+      `).join("");
+    }
+
+    let activeModalShift = null;
+    let editCas = [];
+    let editTaskMap = {};
+
+    function renderEditControls() {
+      document.querySelectorAll(".ca-toggle-btn").forEach(btn => {
+        const ca = btn.dataset.ca;
+        const active = editCas.includes(ca);
+        btn.className = active
+          ? "ca-toggle-btn py-1.5 rounded-lg border border-blue-600 bg-blue-600 text-white text-xs font-semibold transition"
+          : "ca-toggle-btn py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition";
+      });
+
+      const tasksContainer = document.getElementById("editTasksContainer");
+      const sorted = [...editCas].sort((a, b) => Number(a) - Number(b));
+      if (sorted.length === 0) {
+        tasksContainer.innerHTML = `<p class="text-[11px] text-slate-500 italic">Chưa chọn ca nào (sẽ lưu thành ngày nghỉ OFF).</p>`;
+      } else {
+        tasksContainer.innerHTML = sorted.map(ca => {
+          const curTask = editTaskMap[ca] || "N";
+          return `
+            <div class="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200/70">
+              <span class="text-xs font-semibold text-slate-800">Ca ${ca} (${SINGLE_CA_INFO[ca].time})</span>
+              <select data-ca="${ca}" class="edit-task-select text-xs border border-slate-200 rounded-md px-2 py-1 bg-white text-slate-800">
+                <option value="N" ${curTask === "N" ? "selected" : ""}>Nghe (N)</option>
+                <option value="Z" ${curTask === "Z" ? "selected" : ""}>Chat Zalo (Z)</option>
+                <option value="F" ${curTask === "F" ? "selected" : ""}>Chat FB (F)</option>
+              </select>
+            </div>
+          `;
+        }).join("");
+        tasksContainer.querySelectorAll(".edit-task-select").forEach(sel => {
+          sel.addEventListener("change", () => {
+            editTaskMap[sel.dataset.ca] = sel.value;
+          });
+        });
+      }
+
+      const meta = DATES_META.find(m => m.date === activeModalShift?.date);
+      const calc = computeShiftFromCas(sorted, editTaskMap, meta?.hasClass || false, false, EMPLOYEE.cls);
+      document.getElementById("editPreviewTime").textContent = calc.code === "OFF"
+        ? "OFF · Nghỉ nguyên ngày (0h)"
+        : `Ca ${calc.code}: ${calc.time} (${calc.hours}h)`;
+    }
+
+    function openDetailModal(shift) {
+      activeModalShift = shift;
+      const modal = document.getElementById("detailModal");
+      document.getElementById("modalBadge").textContent = shift.code === "OFF" ? "Ngày nghỉ OFF" : `Ca ${shift.raw} · ${shift.hours} giờ`;
+      document.getElementById("modalTitle").textContent = `${shift.dow}, ${formatFullDate(shift.date)}`;
+      document.getElementById("modalTime").textContent = shift.time;
+      document.getElementById("modalTasks").textContent = shift.tasks;
+
+      const noteEl = document.getElementById("modalNote");
+      if (shift.note) {
+        noteEl.textContent = `📌 ${shift.note}`;
+        noteEl.classList.remove("hidden");
+      } else {
+        noteEl.classList.add("hidden");
+      }
+
+        // Init edit form state
+      editCas = shift.cas ? [...shift.cas] : [];
+      editTaskMap = { ...(shift.taskMap || {}) };
+      if (editCas.length > 0 && Object.keys(editTaskMap).length === 0) {
+        const partCodes = (shift.raw.split(" ")[1] || "").split("/");
+        editCas.forEach((c, idx) => { editTaskMap[c] = partCodes[idx] || "N"; });
+      }
+      document.getElementById("editNoteInput").value = shift.note || "";
+
+      const resetBtn = document.getElementById("modalResetBtn");
+      if (shift.isEdited) resetBtn.classList.remove("hidden");
+      else resetBtn.classList.add("hidden");
+
+      renderEditControls();
+
+      const dayObj = parseLocalDate(shift.date);
+      const prevObj = new Date(dayObj.getTime() - 24 * 60 * 60 * 1000);
+      document.getElementById("modalReminderDay").textContent = `Gửi nhắc trước 1 ngày vào ${formatFullDate(toIsoDate(prevObj))}:`;
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById("detailModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function updatePermButtonLabel() {
+      const label = document.getElementById("permBtnLabel");
+      if (!("Notification" in window)) {
+        label.textContent = "Trình duyệt không hỗ trợ";
+        return;
+      }
+      if (Notification.permission === "granted") {
+        label.textContent = "Đã cấp quyền thông báo";
+      } else if (Notification.permission === "denied") {
+        label.textContent = "Đã chặn (xem cài đặt)";
+      } else {
+        label.textContent = "Bật thông báo trình duyệt";
+      }
+    }
+
+    function updateSoundUI() {
+      const icon = document.getElementById("soundIcon");
+      const label = document.getElementById("soundLabel");
+      icon.setAttribute("data-lucide", state.soundEnabled ? "volume-2" : "volume-x");
+      label.textContent = state.soundEnabled ? "Âm báo: Bật" : "Âm báo: Tắt";
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function exportIcs() {
+      const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//ShiftNotifier//167806//VI",
+        "CALSCALE:GREGORIAN"
+      ];
+      for (const s of SHIFTS) {
+        if (s.code === "OFF") continue;
+        const ymd = s.date.replace(/-/g, "");
+        lines.push("BEGIN:VEVENT");
+        lines.push(`UID:${s.date}-167806@tgdd`);
+        lines.push(`DTSTART;VALUE=DATE:${ymd}`);
+        lines.push(`SUMMARY:Ca ${s.raw} (${s.hours}h) - ${EMPLOYEE.name}`);
+        lines.push(`DESCRIPTION:${s.time} | ${s.tasks}${s.note ? " | " + s.note : ""}`);
+        // 6 nhắc trước 1 ngày, cách nhau 4 tiếng: -24h, -20h, -16h, -12h, -8h, -4h
+        [24, 20, 16, 12, 8, 4].forEach(h => {
+          lines.push("BEGIN:VALARM");
+          lines.push(`TRIGGER:-PT${h}H`);
+          lines.push("ACTION:DISPLAY");
+          lines.push(`DESCRIPTION:Nhắc lịch ngày mai ${formatShortDate(s.date)} - Ca ${s.raw}`);
+          lines.push("END:VALARM");
+        });
+        lines.push("END:VEVENT");
+      }
+      lines.push("END:VCALENDAR");
+
+      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lich_lam_viec_${EMPLOYEE.id}_thang12.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Đã xuất file lịch .ICS", "Bạn có thể mở file vừa tải để nhập toàn bộ ca + nhắc 4 tiếng/lần vào Google Calendar hoặc Lịch điện thoại.", true);
+    }
+
+    function selectEmployee(empId, showNotice = true) {
+      const found = EMPLOYEES.find(e => e.id === empId);
+      if (!found) return;
+      EMPLOYEE = found;
+      SHIFTS = buildShiftsForEmployee(EMPLOYEE);
+      state.selectedEmployeeId = found.id;
+      saveState();
+      renderEmployeeHeaderAndKpis();
+      renderShifts();
+      updateCountdownAndCheckTick();
+      if (showNotice) {
+        showToast(`Đã chuyển sang ${found.name} (${found.id})`, `${found.team} · ${found.hours} giờ công · ${found.cls || "Không có lớp"}`, true);
+      }
+    }
+
+    function renderEmployeeHeaderAndKpis() {
+      document.title = `Lich-T12-2026 · ${EMPLOYEE.name} (${EMPLOYEE.id})`;
+      document.getElementById("headerUserTitle").textContent = `${EMPLOYEE.name} · ${EMPLOYEE.id}`;
+      document.getElementById("headerUserSubtitle").innerHTML = `<span class="font-semibold text-blue-600">Lich-T12-2026</span> · ${EMPLOYEE.team} · 10/12 – 31/12/2026`;
+      const resetBtn = document.getElementById("resetMyUserBtn");
+      if (EMPLOYEE.id === "167806") resetBtn.classList.add("hidden");
+      else resetBtn.classList.remove("hidden");
+
+      const workDays = SHIFTS.filter(s => s.code !== "OFF" && s.code !== "Nghỉ" && s.code !== "MC").length;
+      const totalHours = SHIFTS.reduce((sum, s) => sum + (s.hours || 0), 0);
+      const offCount = SHIFTS.filter(s => s.code === "OFF").length;
+      const splitCount = SHIFTS.filter(s => s.tags.includes("SPLIT")).length;
+      let nCount = 0, zCount = 0, fCount = 0;
+      SHIFTS.forEach(s => {
+        const part = (s.raw.split(" ")[1] || "").split("/");
+        part.forEach(p => {
+          if (p === "N") nCount++;
+          else if (p === "Z") zCount++;
+          else if (p === "F") fCount++;
+        });
+      });
+
+      document.getElementById("kpiHours").textContent = `${totalHours}h`;
+      document.getElementById("kpiWorkDays").textContent = `${workDays} ngày làm việc`;
+      document.getElementById("kpiTasks").textContent = `${nCount} / ${zCount} / ${fCount}`;
+      document.getElementById("kpiSplitOff").textContent = `${splitCount} ca · ${offCount} OFF`;
+      const offDates = SHIFTS.filter(s => s.code === "OFF").map(s => formatShortDate(s.date));
+      document.getElementById("kpiOffDates").textContent = offDates.length ? `OFF: ${offDates.join(" & ")}` : "Không có ngày OFF";
+
+      if (EMPLOYEE.cls) {
+        const [clsName, clsDate] = EMPLOYEE.cls.split("·").map(x => x.trim());
+        document.getElementById("kpiClassTitle").textContent = `Lịch học ${clsName || "Lớp"}`;
+        document.getElementById("kpiClassDate").textContent = clsDate || "--";
+        document.getElementById("kpiClassDetail").textContent = "08:30–12:00 · Ca 3 lúc 12:00";
+      } else {
+        document.getElementById("kpiClassTitle").textContent = "Lịch học";
+        document.getElementById("kpiClassDate").textContent = "Không có";
+        document.getElementById("kpiClassDetail").textContent = "Không đăng ký lớp";
+      }
+
+      // Update filter chip counts
+      const splitBtn = document.querySelector('[data-filter="SPLIT"]');
+      const offBtn = document.querySelector('[data-filter="OFF"]');
+      const clsBtn = document.querySelector('[data-filter="CLASS"]');
+      if (splitBtn) splitBtn.textContent = `Ca gãy (${splitCount})`;
+      if (offBtn) offBtn.textContent = `OFF (${offCount})`;
+      if (clsBtn) {
+        const clsDateShort = EMPLOYEE.cls ? (EMPLOYEE.cls.split("·")[1] || "").trim() : "";
+        clsBtn.textContent = clsDateShort ? `Đi học (${clsDateShort})` : "Đi học";
+      }
+    }
+
+    function renderUserList() {
+      const container = document.getElementById("userListContainer");
+      const q = state.userSearch.trim().toLowerCase();
+      const filtered = EMPLOYEES.filter(e => {
+        if (state.userTeam !== "ALL" && e.team !== state.userTeam) return false;
+        if (q) {
+          const hay = `${e.id} ${e.name} ${e.team}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Không tìm thấy nhân viên phù hợp.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(e => {
+        const isSelected = e.id === EMPLOYEE.id;
+        return `
+          <button type="button" data-emp-id="${e.id}" class="user-pick-item w-full text-left px-3 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${isSelected ? "bg-blue-50 border-blue-300" : "bg-white border-slate-200 hover:bg-slate-50"}">
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${e.name} <span class="font-medium text-slate-500">· ${e.id}</span></p>
+              <p class="text-[11px] text-slate-500 truncate">${e.team} · ${e.hours}h · ${e.cls || "Không có lớp"}</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md shrink-0 ${isSelected ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600"}">
+              ${isSelected ? "Đang xem" : "Chọn"}
+            </span>
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".user-pick-item").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectEmployee(btn.dataset.empId, true);
+          closeUserPicker();
+        });
+      });
+    }
+
+    function openUserPicker() {
+      const modal = document.getElementById("userPickerModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      renderUserList();
+      document.getElementById("userSearchInput").focus();
+    }
+
+    function closeUserPicker() {
+      const modal = document.getElementById("userPickerModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+      // Shift time intervals (minutes from 00:00) for strict non-overlapping pairing check
+    const CA_BOUNDS = {
+      "1": { start: 8 * 60, end: 11 * 60 + 30, label: "08:00–11:30" },
+      "2": { start: 8 * 60, end: 12 * 60 + 30, label: "08:00–12:30" },
+      "3": { start: 11 * 60 + 30, end: 16 * 60, label: "11:30–16:00" },
+      "4": { start: 12 * 60 + 30, end: 17 * 60, label: "12:30–17:00" },
+      "5": { start: 16 * 60, end: 21 * 60 + 30, label: "16:00–21:30" },
+      "6": { start: 17 * 60, end: 21 * 60 + 30, label: "17:00–21:30" }
+    };
+
+    function isValidShiftCombination(cas) {
+      if (!cas || cas.length === 0) return true; // OFF is valid
+      const unique = [...new Set(cas)].sort((a, b) => Number(a) - Number(b));
+      if (unique.length !== cas.length) return false; // duplicate ca not allowed
+      for (let i = 0; i < unique.length - 1; i++) {
+        const a = CA_BOUNDS[unique[i]];
+        const b = CA_BOUNDS[unique[i + 1]];
+        if (!a || !b) return false;
+        // Rule: 2 ca ghep gio lai khong duoc phep trung va mat gio (end(a) <= start(b))
+        if (a.end > b.start) return false;
+      }
+      return true;
+    }
+
+    function getShiftCasAndTasks(emp, dateIdx) {
+      const raw = emp.s[dateIdx] || "OFF";
+      const parts = raw.split(" ");
+      const code = parts[0] || "OFF";
+      if (code === "OFF" || code === "Nghỉ" || code === "MC") {
+        return { code, cas: [], taskMap: {}, isSpecial: code === "MC" || code === "Nghỉ" };
+      }
+      const cas = code.split("");
+      const taskCodes = (parts[1] || "").split("/");
+      const taskMap = {};
+      cas.forEach((c, idx) => { taskMap[c] = taskCodes[idx] || "N"; });
+      return { code, cas, taskMap, isSpecial: false };
+    }
+
+    let swapScope = null; // null = not asked yet; "SAME_TEAM" | "ALL_TEAMS"
+
+    function openSwapSuggestModal(preselectDate = null) {
+      swapScope = null;
+      const modal = document.getElementById("swapSuggestModal");
+      const dateSel = document.getElementById("swapDateSelect");
+      dateSel.innerHTML = SHIFTS.map(s => `<option value="${s.date}">${s.dow}, ${formatShortDate(s.date)} (${s.code === "OFF" ? "OFF" : "Ca " + s.raw})</option>`).join("");
+      if (preselectDate) {
+        dateSel.value = preselectDate;
+      } else {
+        const tomorrowIso = toIsoDate(new Date(Date.now() + 86400000));
+        if (SHIFTS.some(s => s.date === tomorrowIso)) dateSel.value = tomorrowIso;
+      }
+
+      document.getElementById("swapMyTeamLabel").textContent = EMPLOYEE.team;
+      document.querySelectorAll(".swap-scope-btn").forEach(b => {
+        b.classList.remove("ring-2", "ring-blue-500", "ring-emerald-500", "bg-blue-50/70", "bg-emerald-50/70");
+      });
+      renderSwapCurrentShiftBox();
+      document.getElementById("swapResultsContainer").innerHTML = `
+        <div class="text-center py-6 text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
+          Vui lòng chọn <strong>Chỉ cùng Team (${EMPLOYEE.team})</strong> hoặc <strong>Tất cả các Team</strong> ở trên để hệ thống phân tích và gợi ý đổi ca.
+        </div>
+      `;
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSwapSuggestModal() {
+      const modal = document.getElementById("swapSuggestModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderSwapCurrentShiftBox() {
+      const date = document.getElementById("swapDateSelect").value;
+      const myShift = SHIFTS.find(s => s.date === date);
+      const box = document.getElementById("swapCurrentShiftBox");
+      if (!myShift) return;
+      box.innerHTML = `
+        <p class="font-bold">Ca hiện tại của ${EMPLOYEE.name} (${EMPLOYEE.id} · ${EMPLOYEE.team}) ngày ${myShift.dow}, ${formatShortDate(myShift.date)}:</p>
+        <p class="mt-0.5">${myShift.code === "OFF" ? "Nghỉ OFF (0h)" : `Ca ${myShift.raw} (${myShift.hours}h) · ${myShift.time}`}</p>
+      `;
+    }
+
+    function shiftsOverlap(ca1, ca2) {
+      const a = CA_BOUNDS[ca1];
+      const b = CA_BOUNDS[ca2];
+      if (!a || !b) return false;
+      return a.start < b.end && b.start < a.end;
+    }
+
+    function canFullCrossSwap(aCas, bCas) {
+      const aCode = aCas.join("");
+      const bCode = bCas.join("");
+      if (aCode === bCode) return false;
+      // Nếu B đang OFF thì luôn cho phép đổi nguyên ngày
+      if (bCas.length === 0 || aCas.length === 0) return true;
+      // Ví dụ 1 (A 1+4, B 2+4): có chung ca (Ca 4) -> bỏ qua
+      if (aCas.some(c => bCas.includes(c))) return false;
+      // Ví dụ 2 (A 1+3, B 2+4): hai bộ ca cùng khung sáng-chiều lệch 30p (1<->2, 3<->4) -> bỏ qua
+      if ((aCode === "13" && bCode === "24") || (aCode === "24" && bCode === "13")) return false;
+      return true;
+    }
+
+    function runSwapAnalysis() {
+      if (!swapScope) return;
+      const date = document.getElementById("swapDateSelect").value;
+      const swapType = document.getElementById("swapTypeSelect").value;
+      const dateIdx = DATES_META.findIndex(m => m.date === date);
+      const meta = DATES_META[dateIdx];
+      const myShift = SHIFTS[dateIdx];
+      if (!myShift || dateIdx < 0) return;
+
+      const myCas = myShift.cas || [];
+      const myTaskMap = { ...(myShift.taskMap || {}) };
+      if (myCas.length > 0 && Object.keys(myTaskMap).length === 0) {
+        const partCodes = (myShift.raw.split(" ")[1] || "").split("/");
+        myCas.forEach((c, idx) => { myTaskMap[c] = partCodes[idx] || "N"; });
+      }
+
+      const candidates = EMPLOYEES.filter(e => {
+        if (e.id === EMPLOYEE.id) return false;
+        if (swapScope === "SAME_TEAM" && e.team !== EMPLOYEE.team) return false;
+        return true;
+      });
+
+      const goOffSwaps = [];
+      const addOnSwaps = [];
+      const partialSwaps = [];
+      const fullSwaps = [];
+
+      for (const other of candidates) {
+        const otherInfo = getShiftCasAndTasks(other, dateIdx);
+        if (otherInfo.isSpecial) continue;
+        const otherCas = otherInfo.cas;
+
+        // 0. Gỡ OFF: B nhận hết toàn bộ ca của A mà không bị trùng ca (B đang OFF hoặc không trùng bất kỳ ca nào của A)
+        if ((swapType === "ALL" || swapType === "GO_OFF") && myCas.length > 0) {
+          const anyOverlap = myCas.some(cx => otherCas.some(cy => shiftsOverlap(cx, cy) || cx === cy));
+          if (!anyOverlap) {
+            const newOtherCas = [...otherCas, ...myCas].sort((a, b) => Number(a) - Number(b));
+            if (isValidShiftCombination(newOtherCas)) {
+              const otherNewTaskMap = { ...otherInfo.taskMap };
+              myCas.forEach(cx => { otherNewTaskMap[cx] = myTaskMap[cx] || "N"; });
+              const otherCalc = computeShiftFromCas(newOtherCas, otherNewTaskMap, meta.hasClass, false, other.cls);
+              const myCalc = computeShiftFromCas([], {}, meta.hasClass, false, EMPLOYEE.cls);
+              goOffSwaps.push({
+                other,
+                oldOtherCode: otherCas.length === 0 ? "OFF" : `Ca ${otherCas.join("")}`,
+                newMyCas: [],
+                newMyTaskMap: {},
+                myCalc,
+                otherCalc
+              });
+            }
+          }
+        }
+
+        // 1. B nhận thêm 1 ca của A (Ví dụ 3: A 3+6, B 1+4 -> B nhận thêm Ca 6 thành 1+4+6)
+        if ((swapType === "ALL" || swapType === "ADD_ON") && myCas.length > 0) {
+          for (const cx of myCas) {
+            const bHasOverlap = otherCas.some(cy => shiftsOverlap(cx, cy));
+            if (!bHasOverlap) {
+              const newOtherCas = [...otherCas, cx].sort((a, b) => Number(a) - Number(b));
+              if (isValidShiftCombination(newOtherCas)) {
+                const newMyCas = myCas.filter(c => c !== cx);
+                const newMyTaskMap = { ...myTaskMap };
+                delete newMyTaskMap[cx];
+                const myCalc = computeShiftFromCas(newMyCas, newMyTaskMap, meta.hasClass, false, EMPLOYEE.cls);
+
+                const otherNewTaskMap = { ...otherInfo.taskMap, [cx]: myTaskMap[cx] || "N" };
+                const otherCalc = computeShiftFromCas(newOtherCas, otherNewTaskMap, meta.hasClass, false, other.cls);
+
+                addOnSwaps.push({
+                  other,
+                  cx,
+                  newMyCas,
+                  newMyTaskMap,
+                  myCalc,
+                  otherCalc
+                });
+              }
+            }
+          }
+        }
+
+        // 2. Đổi 1 phần ca (không trùng giờ cả ở ca đổi lẫn ca ghép lại)
+        if ((swapType === "ALL" || swapType === "PARTIAL") && myCas.length > 0 && otherCas.length > 0) {
+          for (const cx of myCas) {
+            for (const cy of otherCas) {
+              if (cx === cy) continue;
+              // Bỏ qua nếu 2 ca đổi cho nhau bị trùng giờ trực tiếp (vd: Ca 1 & Ca 2, Ca 3 & Ca 4)
+              if (shiftsOverlap(cx, cy)) continue;
+
+              const newMyCas = myCas.filter(c => c !== cx).concat(cy).sort((a, b) => Number(a) - Number(b));
+              const newOtherCas = otherCas.filter(c => c !== cy).concat(cx).sort((a, b) => Number(a) - Number(b));
+
+              if (isValidShiftCombination(newMyCas) && isValidShiftCombination(newOtherCas)) {
+                const newMyTaskMap = { ...myTaskMap };
+                delete newMyTaskMap[cx];
+                newMyTaskMap[cy] = otherInfo.taskMap[cy] || "N";
+                const myCalc = computeShiftFromCas(newMyCas, newMyTaskMap, meta.hasClass, false, EMPLOYEE.cls);
+
+                const otherNewTaskMap = { ...otherInfo.taskMap };
+                delete otherNewTaskMap[cy];
+                otherNewTaskMap[cx] = myTaskMap[cx] || "N";
+                const otherCalc = computeShiftFromCas(newOtherCas, otherNewTaskMap, meta.hasClass, false, other.cls);
+
+                partialSwaps.push({
+                  other,
+                  cx,
+                  cy,
+                  newMyCas,
+                  newMyTaskMap,
+                  myCalc,
+                  otherCalc
+                });
+              }
+            }
+          }
+        }
+
+        // 3. Đổi chéo cả ngày / 2 ca (Ví dụ 3: 36 đổi 14; Ví dụ 4: 2+5 đổi 3+6; bỏ qua Ví dụ 1 & 2)
+        if (swapType === "ALL" || swapType === "FULL") {
+          if (canFullCrossSwap(myCas, otherCas)) {
+            const myCalc = computeShiftFromCas(otherCas, otherInfo.taskMap, meta.hasClass, false, EMPLOYEE.cls);
+            const otherCalc = computeShiftFromCas(myCas, myTaskMap, meta.hasClass, false, other.cls);
+            fullSwaps.push({
+              other,
+              newMyCas: otherCas,
+              newMyTaskMap: otherInfo.taskMap,
+              myCalc,
+              otherCalc
+            });
+          }
+        }
+      }
+
+      const container = document.getElementById("swapResultsContainer");
+      const scopeLabel = swapScope === "SAME_TEAM" ? `cùng ${EMPLOYEE.team}` : "tất cả 4 team";
+      const totalCount = goOffSwaps.length + addOnSwaps.length + partialSwaps.length + fullSwaps.length;
+
+      if (totalCount === 0) {
+        container.innerHTML = `<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">Không tìm thấy phương án đổi ca hợp lệ nào trong phạm vi <strong>${scopeLabel}</strong> cho ngày ${formatShortDate(date)} (các ca trùng giờ đã được tự động loại bỏ).</div>`;
+        return;
+      }
+
+      let htmlOut = `<p class="text-xs font-semibold text-slate-600">Tìm thấy <strong>${goOffSwaps.length}</strong> gợi ý Gỡ OFF, <strong>${addOnSwaps.length}</strong> nhận thêm ca, <strong>${partialSwaps.length}</strong> đổi 1 phần ca và <strong>${fullSwaps.length}</strong> đổi chéo cả ngày (${scopeLabel}):</p>`;
+
+      if (goOffSwaps.length > 0) {
+        htmlOut += `<div class="space-y-2"><h4 class="text-xs font-bold text-rose-800 uppercase tracking-wider">Gỡ OFF (Người B nhận hết ca của bạn, không trùng giờ)</h4>`;
+        htmlOut += goOffSwaps.slice(0, 25).map((item, idx) => `
+          <div class="p-3 rounded-xl border border-rose-200/80 bg-rose-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="space-y-1 min-w-0">
+              <p class="text-xs font-bold text-slate-900"><strong>${item.other.name}</strong> (${item.other.id} · ${item.other.team}) <span class="text-slate-500 font-medium">[đang ${item.oldOtherCode}]</span> nhận hết ca của bạn</p>
+              <p class="text-[11px] text-slate-600">Bạn thành: <strong class="text-rose-700">OFF (0h)</strong> · Bạn kia thành: <strong>Ca ${item.otherCalc.code}</strong> (${item.otherCalc.time} · ${item.otherCalc.hours}h)</p>
+            </div>
+            <button type="button" data-kind="GO_OFF" data-idx="${idx}" class="apply-swap-btn px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 shrink-0 transition">Áp dụng Gỡ OFF</button>
+          </div>
+        `).join("");
+        htmlOut += `</div>`;
+      }
+
+      if (addOnSwaps.length > 0) {
+        htmlOut += `<div class="space-y-2"><h4 class="text-xs font-bold text-amber-800 uppercase tracking-wider">B nhận thêm 1 ca của bạn (Không trùng giờ B)</h4>`;
+        htmlOut += addOnSwaps.slice(0, 20).map((item, idx) => `
+          <div class="p-3 rounded-xl border border-amber-200/80 bg-amber-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="space-y-1 min-w-0">
+              <p class="text-xs font-bold text-slate-900"><strong>${item.other.name}</strong> (${item.other.id} · ${item.other.team}) nhận thêm <span class="text-amber-700">Ca ${item.cx} (${CA_BOUNDS[item.cx].label})</span></p>
+              <p class="text-[11px] text-slate-600">Bạn còn: <strong>${item.myCalc.code === "OFF" ? "OFF (0h)" : `Ca ${item.myCalc.raw} (${item.myCalc.hours}h)`}</strong> · Bạn kia thành: <strong>Ca ${item.otherCalc.code}</strong> (${item.otherCalc.time} · ${item.otherCalc.hours}h)</p>
+            </div>
+            <button type="button" data-kind="ADD_ON" data-idx="${idx}" class="apply-swap-btn px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 shrink-0 transition">Áp dụng</button>
+          </div>
+        `).join("");
+        htmlOut += `</div>`;
+      }
+
+      if (partialSwaps.length > 0) {
+        htmlOut += `<div class="space-y-2 pt-2"><h4 class="text-xs font-bold text-emerald-800 uppercase tracking-wider">Đổi 1 phần ca (Không trùng, không mất giờ)</h4>`;
+        htmlOut += partialSwaps.slice(0, 20).map((item, idx) => `
+          <div class="p-3 rounded-xl border border-emerald-200/80 bg-emerald-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="space-y-1 min-w-0">
+              <p class="text-xs font-bold text-slate-900">Đổi <span class="text-rose-700">Ca ${item.cx} (${CA_BOUNDS[item.cx].label})</span> lấy <span class="text-emerald-700">Ca ${item.cy} (${CA_BOUNDS[item.cy].label})</span></p>
+              <p class="text-xs text-slate-700">Với: <strong>${item.other.name}</strong> (${item.other.id} · ${item.other.team})</p>
+              <p class="text-[11px] text-slate-600">Ca mới của bạn: <strong>Ca ${item.myCalc.raw}</strong> (${item.myCalc.time} · ${item.myCalc.hours}h) · Bạn kia: <strong>Ca ${item.otherCalc.code}</strong> (${item.otherCalc.hours}h)</p>
+            </div>
+            <button type="button" data-kind="PARTIAL" data-idx="${idx}" class="apply-swap-btn px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shrink-0 transition">Áp dụng</button>
+          </div>
+        `).join("");
+        htmlOut += `</div>`;
+      }
+
+      if (fullSwaps.length > 0) {
+        htmlOut += `<div class="space-y-2 pt-2"><h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider">Đổi chéo cả ngày (2 ca)</h4>`;
+        htmlOut += fullSwaps.slice(0, 20).map((item, idx) => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="space-y-1 min-w-0">
+              <p class="text-xs font-bold text-slate-900">${item.other.name} (${item.other.id} · ${item.other.team})</p>
+              <p class="text-[11px] text-slate-600">Bạn nhận: <strong>${item.myCalc.code === "OFF" ? "OFF (0h)" : `Ca ${item.myCalc.raw} (${item.myCalc.time} · ${item.myCalc.hours}h)`}</strong> · Bạn kia nhận: <strong>${item.otherCalc.code === "OFF" ? "OFF" : `Ca ${item.otherCalc.code}`}</strong></p>
+            </div>
+            <button type="button" data-kind="FULL" data-idx="${idx}" class="apply-swap-btn px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 shrink-0 transition">Áp dụng</button>
+          </div>
+        `).join("");
+        htmlOut += `</div>`;
+      }
+
+      container.innerHTML = htmlOut;
+
+      container.querySelectorAll(".apply-swap-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const kind = btn.dataset.kind;
+          const idx = Number(btn.dataset.idx);
+          const item = kind === "GO_OFF" ? goOffSwaps[idx] : (kind === "ADD_ON" ? addOnSwaps[idx] : (kind === "PARTIAL" ? partialSwaps[idx] : fullSwaps[idx]));
+          if (!item) return;
+
+          if (!state.overrides) state.overrides = {};
+          if (!state.overrides[EMPLOYEE.id]) state.overrides[EMPLOYEE.id] = {};
+          const oldCodeLabel = myShift.code === "OFF" ? "OFF" : `Ca ${myShift.raw}`;
+          const newCodeLabel = item.myCalc.code === "OFF" ? "OFF" : `Ca ${item.myCalc.raw} (${item.myCalc.time})`;
+          const nowTime = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+
+          let swapDetail = "";
+          if (kind === "GO_OFF") {
+            swapDetail = `Gỡ OFF: Nhờ ${item.other.name} (${item.other.id} · ${item.other.team}) nhận hết ${oldCodeLabel}`;
+          } else if (kind === "ADD_ON") {
+            swapDetail = `Nhờ ${item.other.name} (${item.other.id} · ${item.other.team}) nhận thêm Ca ${item.cx} (${CA_BOUNDS[item.cx].label})`;
+          } else if (kind === "PARTIAL") {
+            swapDetail = `Đổi Ca ${item.cx} (${CA_BOUNDS[item.cx].label}) lấy Ca ${item.cy} (${CA_BOUNDS[item.cy].label}) với ${item.other.name} (${item.other.id} · ${item.other.team})`;
+          } else {
+            swapDetail = `Đổi chéo cả ngày với ${item.other.name} (${item.other.id} · ${item.other.team})`;
+          }
+
+          const baseNote = myShift.note && !myShift.isEdited ? `${myShift.note} · ` : "";
+          const noteText = `${baseNote}${swapDetail} | ${oldCodeLabel} → ${newCodeLabel} (lúc ${nowTime})`;
+
+          state.overrides[EMPLOYEE.id][date] = {
+            cas: item.newMyCas,
+            taskMap: item.newMyTaskMap,
+            note: noteText
+          };
+          recordSwapHistory(EMPLOYEE.id, date, item.newMyCas, item.newMyTaskMap, noteText, kind === "GO_OFF" ? "Gỡ OFF" : "Gợi ý đổi ca");
+          saveState();
+          SHIFTS = buildShiftsForEmployee(EMPLOYEE);
+          renderEmployeeHeaderAndKpis();
+          renderShifts();
+          updateCountdownAndCheckTick();
+          closeSwapSuggestModal();
+          showToast(`Đã áp dụng đổi ca ngày ${formatShortDate(date)}`, noteText, true);
+        });
+      });
+    }
+
+    function recordSwapHistory(empId, date, cas, taskMap, note, sourceLabel) {
+      if (!state.swapHistory) state.swapHistory = {};
+      if (!state.swapHistory[empId]) state.swapHistory[empId] = {};
+      if (!state.swapHistory[empId][date]) state.swapHistory[empId][date] = [];
+
+      const dateIdx = DATES_META.findIndex(m => m.date === date);
+      const meta = DATES_META[dateIdx];
+      const emp = EMPLOYEES.find(e => e.id === empId) || EMPLOYEE;
+      const clsMatch = emp.cls.match(/(\d{2}\/\d{2})/);
+      const shortDate = date.slice(8, 10) + "/" + date.slice(5, 7);
+      const isMyClassDay = clsMatch && clsMatch[1] === shortDate;
+      const calc = computeShiftFromCas(cas, taskMap, meta?.hasClass || false, isMyClassDay, emp.cls);
+
+      const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+      const dayMonth = new Date().toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
+
+      state.swapHistory[empId][date].unshift({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        timestamp: `${nowStr} · ${dayMonth}`,
+        source: sourceLabel,
+        cas: [...cas],
+        taskMap: { ...taskMap },
+        note: note || "",
+        code: calc.code,
+        raw: calc.raw,
+        time: calc.time,
+        hours: calc.hours
+      });
+    }
+
+    function getOriginalShiftInfo(emp, dateIdx) {
+      const meta = DATES_META[dateIdx];
+      const raw = emp.s[dateIdx] || "OFF";
+      const parts = raw.split(" ");
+      const code = parts[0] || "OFF";
+      const clsMatch = emp.cls.match(/(\d{2}\/\d{2})/);
+      const shortDate = meta.date.slice(8, 10) + "/" + meta.date.slice(5, 7);
+      const isMyClassDay = clsMatch && clsMatch[1] === shortDate;
+
+      if (code === "OFF" || code === "Nghỉ" || code === "MC") {
+        return { code, raw, time: code === "MC" ? "MC Livestream" : "Nghỉ nguyên ngày", hours: 0 };
+      }
+      const cas = code.split("");
+      const taskCodes = (parts[1] || "").split("/");
+      const taskMap = {};
+      cas.forEach((c, idx) => { taskMap[c] = taskCodes[idx] || "N"; });
+      const calc = computeShiftFromCas(cas, taskMap, meta.hasClass, isMyClassDay, emp.cls);
+      return calc;
+    }
+
+    function openSwapHistoryModal(preselectDate = null) {
+      const modal = document.getElementById("swapHistoryModal");
+      document.getElementById("swapHistorySubtitle").textContent = `${EMPLOYEE.name} (${EMPLOYEE.id}) · Chọn lại ca gốc hoặc các lần đổi ca`;
+      const empHist = (state.swapHistory && state.swapHistory[EMPLOYEE.id]) || {};
+      const editedDates = Object.keys(empHist).filter(d => empHist[d] && empHist[d].length > 0).sort();
+
+      const sel = document.getElementById("historyDateFilter");
+      sel.innerHTML = `<option value="ALL">Tất cả ngày đã đổi (${editedDates.length})</option>` +
+        SHIFTS.map(s => {
+          const cnt = (empHist[s.date] || []).length;
+          return `<option value="${s.date}">${s.dow}, ${formatShortDate(s.date)}${cnt > 0 ? ` (${cnt} lần đổi)` : ""}</option>`;
+        }).join("");
+
+      if (preselectDate && SHIFTS.some(s => s.date === preselectDate)) {
+        sel.value = preselectDate;
+      }
+
+      renderSwapHistoryContent();
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSwapHistoryModal() {
+      const modal = document.getElementById("swapHistoryModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderSwapHistoryContent() {
+      const container = document.getElementById("swapHistoryContent");
+      const filterDate = document.getElementById("historyDateFilter").value;
+      const empHist = (state.swapHistory && state.swapHistory[EMPLOYEE.id]) || {};
+      const empOverrides = (state.overrides && state.overrides[EMPLOYEE.id]) || {};
+
+      let datesToShow = [];
+      if (filterDate === "ALL") {
+        datesToShow = Object.keys(empHist).filter(d => empHist[d] && empHist[d].length > 0).sort();
+      } else {
+        datesToShow = [filterDate];
+      }
+
+      if (datesToShow.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-xl border border-dashed border-slate-200 text-xs text-slate-500 space-y-1.5">
+            <p class="font-semibold text-slate-700">Chưa có lịch sử đổi ca nào cho ${EMPLOYEE.name}</p>
+            <p>Khi bạn đổi ca (thủ công hoặc qua Gợi ý đổi ca), các phiên bản sẽ được lưu tại đây để bạn chuyển đổi qua lại hoặc quay về <strong>Ca gốc</strong>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = datesToShow.map(date => {
+        const dateIdx = DATES_META.findIndex(m => m.date === date);
+        const meta = DATES_META[dateIdx];
+        const orig = getOriginalShiftInfo(EMPLOYEE, dateIdx);
+        const curShift = SHIFTS[dateIdx];
+        const activeOv = empOverrides[date];
+        const entries = empHist[date] || [];
+
+        const isOrigActive = !activeOv;
+
+        const origHtml = `
+          <div class="p-3 rounded-xl border ${isOrigActive ? "border-blue-400 bg-blue-50/70" : "border-slate-200 bg-slate-50/70"} flex items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-800">CA GỐC (Excel)</span>
+                ${isOrigActive ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-600 text-white">Đang áp dụng</span>` : ""}
+              </div>
+              <p class="text-xs font-bold text-slate-900 mt-1">${orig.code === "OFF" ? "OFF · Nghỉ nguyên ngày (0h)" : `Ca ${orig.raw} (${orig.hours}h)`}</p>
+              <p class="text-[11px] text-slate-600">${orig.time}</p>
+            </div>
+            ${isOrigActive ? "" : `<button type="button" data-date="${date}" class="restore-orig-hist-btn px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 shrink-0 transition">Chọn ca gốc</button>`}
+          </div>
+        `;
+
+        const entriesHtml = entries.map((entry, idx) => {
+          const isCurrent = Boolean(activeOv) &&
+            JSON.stringify(activeOv.cas) === JSON.stringify(entry.cas) &&
+            (activeOv.note || "") === (entry.note || "");
+          const versionNum = entries.length - idx;
+          return `
+            <div class="p-3 rounded-xl border ${isCurrent ? "border-violet-400 bg-violet-50/60" : "border-slate-200 bg-white"} flex items-center justify-between gap-2.5">
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-violet-100 text-violet-800">Lần đổi #${versionNum}</span>
+                  <span class="text-[10px] text-slate-500">${entry.source} · ${entry.timestamp}</span>
+                  ${isCurrent ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-violet-600 text-white">Đang áp dụng</span>` : ""}
+                </div>
+                <p class="text-xs font-bold text-slate-900">${entry.code === "OFF" ? "OFF · Nghỉ nguyên ngày (0h)" : `Ca ${entry.raw} (${entry.hours}h)`}</p>
+                <p class="text-[11px] text-slate-600">${entry.time}</p>
+                ${entry.note ? `<p class="text-[11px] text-amber-700 font-medium">📌 ${entry.note}</p>` : ""}
+              </div>
+              ${isCurrent ? "" : `<button type="button" data-date="${date}" data-entry-id="${entry.id}" class="apply-hist-btn px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 shrink-0 transition">Đổi về ca này</button>`}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="rounded-2xl border border-slate-200 p-3.5 space-y-2.5 bg-white">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <p class="text-xs sm:text-sm font-bold text-slate-900">${meta.dow}, ${formatFullDate(date)}</p>
+              <span class="text-[11px] font-semibold text-slate-500">Hiện tại: ${curShift.code === "OFF" ? "OFF" : "Ca " + curShift.raw}</span>
+            </div>
+            ${origHtml}
+            ${entriesHtml}
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".restore-orig-hist-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const d = btn.dataset.date;
+          if (state.overrides && state.overrides[EMPLOYEE.id]) {
+            delete state.overrides[EMPLOYEE.id][d];
+          }
+          saveState();
+          SHIFTS = buildShiftsForEmployee(EMPLOYEE);
+          renderEmployeeHeaderAndKpis();
+          renderShifts();
+          updateCountdownAndCheckTick();
+          renderSwapHistoryContent();
+          showToast(`Đã chuyển về Ca gốc ngày ${formatShortDate(d)}`, "Khôi phục theo đúng lịch Excel ban đầu.", true);
+        });
+      });
+
+      container.querySelectorAll(".apply-hist-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const d = btn.dataset.date;
+          const eid = btn.dataset.entryId;
+          const entry = ((state.swapHistory && state.swapHistory[EMPLOYEE.id] && state.swapHistory[EMPLOYEE.id][d]) || []).find(x => x.id === eid);
+          if (!entry) return;
+          if (!state.overrides) state.overrides = {};
+          if (!state.overrides[EMPLOYEE.id]) state.overrides[EMPLOYEE.id] = {};
+          state.overrides[EMPLOYEE.id][d] = {
+            cas: [...entry.cas],
+            taskMap: { ...entry.taskMap },
+            note: entry.note
+          };
+          saveState();
+          SHIFTS = buildShiftsForEmployee(EMPLOYEE);
+          renderEmployeeHeaderAndKpis();
+          renderShifts();
+          updateCountdownAndCheckTick();
+          renderSwapHistoryContent();
+          showToast(`Đã đổi về ca đã lưu ngày ${formatShortDate(d)}`, `${entry.code === "OFF" ? "OFF" : "Ca " + entry.raw} · ${entry.time}`, true);
+        });
+      });
+    }
+
+    // Init
+    loadState();
+    if (state.selectedEmployeeId) {
+      const savedEmp = EMPLOYEES.find(e => e.id === state.selectedEmployeeId);
+      if (savedEmp) {
+        EMPLOYEE = savedEmp;
+        SHIFTS = buildShiftsForEmployee(EMPLOYEE);
+      }
+    }
+    renderEmployeeHeaderAndKpis();
+
+    document.getElementById("closeSwapHistoryBtn").addEventListener("click", closeSwapHistoryModal);
+    document.getElementById("swapHistoryModal").addEventListener("click", e => {
+      if (e.target.id === "swapHistoryModal") closeSwapHistoryModal();
+    });
+    document.getElementById("historyDateFilter").addEventListener("change", renderSwapHistoryContent);
+
+    document.getElementById("openSwapSuggestBtn").addEventListener("click", () => openSwapSuggestModal(null));
+    document.getElementById("closeSwapSuggestBtn").addEventListener("click", closeSwapSuggestModal);
+    document.getElementById("swapSuggestModal").addEventListener("click", e => {
+      if (e.target.id === "swapSuggestModal") closeSwapSuggestModal();
+    });
+    document.getElementById("modalSuggestSwapBtn").addEventListener("click", () => {
+      const targetDate = activeModalShift ? activeModalShift.date : null;
+      closeDetailModal();
+      openSwapSuggestModal(targetDate);
+    });
+    document.getElementById("swapDateSelect").addEventListener("change", () => {
+      renderSwapCurrentShiftBox();
+      if (swapScope) runSwapAnalysis();
+    });
+    document.getElementById("swapTypeSelect").addEventListener("change", () => {
+      if (swapScope) runSwapAnalysis();
+    });
+    document.getElementById("swapScopeSameTeamBtn").addEventListener("click", () => {
+      swapScope = "SAME_TEAM";
+      document.getElementById("swapScopeSameTeamBtn").classList.add("ring-2", "ring-blue-500", "bg-blue-50/70");
+      document.getElementById("swapScopeAllTeamBtn").classList.remove("ring-2", "ring-emerald-500", "bg-emerald-50/70");
+      runSwapAnalysis();
+    });
+    document.getElementById("swapScopeAllTeamBtn").addEventListener("click", () => {
+      swapScope = "ALL_TEAMS";
+      document.getElementById("swapScopeAllTeamBtn").classList.add("ring-2", "ring-emerald-500", "bg-emerald-50/70");
+      document.getElementById("swapScopeSameTeamBtn").classList.remove("ring-2", "ring-blue-500", "bg-blue-50/70");
+      runSwapAnalysis();
+    });
+
+    document.getElementById("openUserPickerBtn").addEventListener("click", openUserPicker);
+    document.getElementById("closeUserPickerBtn").addEventListener("click", closeUserPicker);
+    document.getElementById("userPickerModal").addEventListener("click", e => {
+      if (e.target.id === "userPickerModal") closeUserPicker();
+    });
+    document.getElementById("resetMyUserBtn").addEventListener("click", () => selectEmployee("167806", true));
+    document.getElementById("userSearchInput").addEventListener("input", e => {
+      state.userSearch = e.target.value;
+      renderUserList();
+    });
+    document.querySelectorAll(".team-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        state.userTeam = chip.dataset.team;
+        document.querySelectorAll(".team-chip").forEach(c => {
+          const active = c.dataset.team === state.userTeam;
+          c.className = active
+            ? "team-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-600 text-white shrink-0"
+            : "team-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 shrink-0";
+        });
+        renderUserList();
+      });
+    });
+
+    document.getElementById("reminderEnabledToggle").checked = state.remindersEnabled;
+    document.getElementById("reminderStatusText").textContent = state.remindersEnabled ? "Đang bật" : "Đang tắt";
+    document.getElementById("notifyOffToggle").checked = state.notifyOff;
+
+    document.getElementById("reminderEnabledToggle").addEventListener("change", e => {
+      state.remindersEnabled = e.target.checked;
+      document.getElementById("reminderStatusText").textContent = state.remindersEnabled ? "Đang bật" : "Đang tắt";
+      saveState();
+      updateCountdownAndCheckTick();
+    });
+
+    document.getElementById("notifyOffToggle").addEventListener("change", e => {
+      state.notifyOff = e.target.checked;
+      saveState();
+      updateCountdownAndCheckTick();
+    });
+
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      updateSoundUI();
+    });
+
+    document.getElementById("requestPermBtn").addEventListener("click", async () => {
+      if (!("Notification" in window)) {
+        showToast("Không hỗ trợ", "Trình duyệt hiện tại không hỗ trợ Notification API, app vẫn hiển thị thông báo trong trang.", true);
+        return;
+      }
+      try {
+        await Notification.requestPermission();
+      } catch (e) { /* ignore */ }
+      updatePermButtonLabel();
+    });
+
+    document.getElementById("testNotifyBtn").addEventListener("click", () => {
+      const info = getNextTriggerInfo();
+      const target = info ? info.shift : SHIFTS[0];
+      triggerNotification(target, "Thử ngay", true);
+    });
+
+    document.getElementById("exportIcsBtn").addEventListener("click", exportIcs);
+    document.getElementById("clearLogBtn").addEventListener("click", () => {
+      state.logs = [];
+      saveState();
+      renderLogs();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.search = e.target.value;
+      renderShifts();
+    });
+
+    document.querySelectorAll(".filter-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        state.filter = chip.dataset.filter;
+        document.querySelectorAll(".filter-chip").forEach(c => {
+          const active = c.dataset.filter === state.filter;
+          c.className = active
+            ? "filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white shrink-0 transition"
+            : "filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0 transition";
+        });
+        renderShifts();
+      });
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeDetailModal);
+    document.getElementById("detailModal").addEventListener("click", e => {
+      if (e.target.id === "detailModal") closeDetailModal();
+    });
+    document.getElementById("modalTestBtn").addEventListener("click", () => {
+      if (activeModalShift) triggerNotification(activeModalShift, "Xem trước", true);
+    });
+
+    document.querySelectorAll(".ca-toggle-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const ca = btn.dataset.ca;
+        if (editCas.includes(ca)) {
+          editCas = editCas.filter(x => x !== ca);
+        } else {
+          editCas.push(ca);
+          if (!editTaskMap[ca]) editTaskMap[ca] = "N";
+        }
+        renderEditControls();
+      });
+    });
+
+    document.getElementById("editOffBtn").addEventListener("click", () => {
+      editCas = [];
+      renderEditControls();
+    });
+
+    document.getElementById("modalSaveBtn").addEventListener("click", () => {
+      if (!activeModalShift) return;
+      if (!state.overrides) state.overrides = {};
+      if (!state.overrides[EMPLOYEE.id]) state.overrides[EMPLOYEE.id] = {};
+      const sorted = [...editCas].sort((a, b) => Number(a) - Number(b));
+      const manualNote = document.getElementById("editNoteInput").value.trim();
+      state.overrides[EMPLOYEE.id][activeModalShift.date] = {
+        cas: sorted,
+        taskMap: { ...editTaskMap },
+        note: manualNote
+      };
+      recordSwapHistory(EMPLOYEE.id, activeModalShift.date, sorted, editTaskMap, manualNote, "Đổi thủ công");
+      saveState();
+      SHIFTS = buildShiftsForEmployee(EMPLOYEE);
+      renderEmployeeHeaderAndKpis();
+      renderShifts();
+      updateCountdownAndCheckTick();
+      closeDetailModal();
+      const updated = SHIFTS.find(s => s.date === activeModalShift.date);
+      showToast(`Đã cập nhật lịch ${formatShortDate(activeModalShift.date)}`, `${updated.code === "OFF" ? "OFF" : "Ca " + updated.raw} · ${updated.time}${updated.note ? "\n📌 " + updated.note : ""}`, true);
+    });
+
+    document.getElementById("modalResetBtn").addEventListener("click", () => {
+      if (!activeModalShift) return;
+      if (state.overrides && state.overrides[EMPLOYEE.id]) {
+        delete state.overrides[EMPLOYEE.id][activeModalShift.date];
+      }
+      saveState();
+      SHIFTS = buildShiftsForEmployee(EMPLOYEE);
+      renderEmployeeHeaderAndKpis();
+      renderShifts();
+      updateCountdownAndCheckTick();
+      closeDetailModal();
+      showToast(`Đã khôi phục lịch gốc ${formatShortDate(activeModalShift.date)}`, "Đã đưa về đúng ca trong file Excel ban đầu.", true);
+    });
+
+    renderShifts();
+    renderLogs();
+    updatePermButtonLabel();
+    updateSoundUI();
+    updateCountdownAndCheckTick();
+    setInterval(updateCountdownAndCheckTick, 1000);
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
