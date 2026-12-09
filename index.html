@@ -41,6 +41,10 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap justify-end">
+        <button id="openSyncModalBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+          <span id="syncBtnText">Đồng bộ</span>
+        </button>
         <button id="openSwapSuggestBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition">
           <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
           <span>Gợi ý đổi ca</span>
@@ -250,6 +254,45 @@
           <button id="modalSuggestSwapBtn" type="button" class="px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition">Gợi ý đổi ca</button>
           <button id="modalTestBtn" type="button" class="px-3 py-2 rounded-xl border border-blue-200 bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100 transition">Nhắc thử ca này</button>
           <button id="modalSaveBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 shadow-xs transition">Lưu đổi ca</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Modal -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Đồng bộ dữ liệu giữa các thiết bị</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Hỗ trợ <strong>Firebase Realtime Database</strong> (realtime) hoặc <strong>Google Apps Script</strong></p>
+        </div>
+        <button id="closeSyncModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label for="syncUrlInput" class="block font-semibold text-slate-700 mb-1">URL Firebase Database hoặc Google Apps Script:</label>
+          <input id="syncUrlInput" type="url" placeholder="https://...-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+          <p id="syncStatusMsg" class="text-[11px] text-slate-500 mt-1">Trạng thái: Chưa cấu hình URL đồng bộ.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="saveSyncUrlBtn" type="button" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">Lưu &amp; Tải dữ liệu về</button>
+          <button id="pushSyncNowBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-semibold hover:bg-slate-100 transition">Đẩy dữ liệu máy này lên</button>
+        </div>
+
+        <div class="border-t border-slate-100 pt-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-500">Hoặc sao chép/nhập nhanh bằng file JSON:</span>
+          <div class="flex items-center gap-2">
+            <button id="exportJsonSyncBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">Xuất JSON</button>
+            <label class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+              Nhập JSON
+              <input id="importJsonSyncInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
         </div>
       </div>
     </div>
@@ -584,6 +627,8 @@
 
     const FOUR_HOUR_SLOTS = [0, 4, 8, 12, 16, 20];
     const STORAGE_KEY = "shift_notifier_167806_state";
+    // Dán URL Firebase Realtime Database (hoặc Google Apps Script) vào đây để mọi thiết bị tự đồng bộ:
+    const DEFAULT_SYNC_URL = "";
 
     const SINGLE_CA_INFO = {
       "1": { time: "08:00–11:30", hours: 3.5 },
@@ -605,6 +650,7 @@
       userTeam: "ALL",
       overrides: {},
       swapHistory: {},
+      syncUrl: DEFAULT_SYNC_URL,
       logs: [],
       firedKeys: []
     };
@@ -622,7 +668,7 @@
       } catch (e) { /* ignore storage errors */ }
     }
 
-    function saveState() {
+    function saveState(shouldPushCloud = true) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           selectedEmployeeId: state.selectedEmployeeId,
@@ -631,10 +677,14 @@
           soundEnabled: state.soundEnabled,
           overrides: state.overrides,
           swapHistory: state.swapHistory,
+          syncUrl: state.syncUrl || DEFAULT_SYNC_URL,
           logs: state.logs.slice(0, 30),
           firedKeys: state.firedKeys.slice(-50)
         }));
       } catch (e) { /* ignore storage errors */ }
+      if (shouldPushCloud && typeof pushToCloud === "function" && getActiveSyncUrl()) {
+        pushToCloud(true);
+      }
     }
 
     function formatShortDate(iso) {
@@ -724,7 +774,7 @@
         label: isTest ? "Thử nghiệm" : `Mốc ${slotLabel}`,
         title
       });
-      saveState();
+      saveState(true);
       renderLogs();
     }
 
@@ -1084,7 +1134,7 @@
       EMPLOYEE = found;
       SHIFTS = buildShiftsForEmployee(EMPLOYEE);
       state.selectedEmployeeId = found.id;
-      saveState();
+      saveState(true);
       renderEmployeeHeaderAndKpis();
       renderShifts();
       updateCountdownAndCheckTick();
@@ -1540,7 +1590,7 @@
             note: noteText
           };
           recordSwapHistory(EMPLOYEE.id, date, item.newMyCas, item.newMyTaskMap, noteText, kind === "GO_OFF" ? "Gỡ OFF" : "Gợi ý đổi ca");
-          saveState();
+          saveState(true);
           SHIFTS = buildShiftsForEmployee(EMPLOYEE);
           renderEmployeeHeaderAndKpis();
           renderShifts();
@@ -1716,7 +1766,7 @@
           if (state.overrides && state.overrides[EMPLOYEE.id]) {
             delete state.overrides[EMPLOYEE.id][d];
           }
-          saveState();
+          saveState(true);
           SHIFTS = buildShiftsForEmployee(EMPLOYEE);
           renderEmployeeHeaderAndKpis();
           renderShifts();
@@ -1739,7 +1789,7 @@
             taskMap: { ...entry.taskMap },
             note: entry.note
           };
-          saveState();
+          saveState(true);
           SHIFTS = buildShiftsForEmployee(EMPLOYEE);
           renderEmployeeHeaderAndKpis();
           renderShifts();
@@ -1748,6 +1798,141 @@
           showToast(`Đã đổi về ca đã lưu ngày ${formatShortDate(d)}`, `${entry.code === "OFF" ? "OFF" : "Ca " + entry.raw} · ${entry.time}`, true);
         });
       });
+    }
+
+    let firebaseEventSource = null;
+
+    function getActiveSyncUrl() {
+      return (state.syncUrl || DEFAULT_SYNC_URL || "").trim();
+    }
+
+    function isFirebaseUrl(url) {
+      return /firebaseio\.com|firebasedatabase\.app/i.test(url);
+    }
+
+    function getFirebaseJsonUrl(baseUrl) {
+      const clean = baseUrl.replace(/\/+$/, "");
+      return clean.endsWith(".json") ? clean : `${clean}/lich_t12_2026.json`;
+    }
+
+    function updateSyncIndicator(status, text) {
+      const dot = document.getElementById("syncDot");
+      const btnText = document.getElementById("syncBtnText");
+      const msgEl = document.getElementById("syncStatusMsg");
+      if (status === "ok") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        btnText.textContent = isFirebaseUrl(getActiveSyncUrl()) ? "Realtime" : "Đã đồng bộ";
+      } else if (status === "syncing") {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+        btnText.textContent = "Đang đồng bộ...";
+      } else if (status === "error") {
+        dot.className = "w-2 h-2 rounded-full bg-rose-500";
+        btnText.textContent = "Lỗi đồng bộ";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-slate-300";
+        btnText.textContent = "Đồng bộ";
+      }
+      if (msgEl && text) msgEl.textContent = text;
+    }
+
+    function applyCloudPayload(data) {
+      if (!data || typeof data !== "object") return;
+      state.overrides = data.overrides || {};
+      state.swapHistory = data.swapHistory || {};
+      saveState(false);
+      SHIFTS = buildShiftsForEmployee(EMPLOYEE);
+      renderEmployeeHeaderAndKpis();
+      renderShifts();
+      updateCountdownAndCheckTick();
+    }
+
+    function startFirebaseRealtimeListener() {
+      if (firebaseEventSource) {
+        firebaseEventSource.close();
+        firebaseEventSource = null;
+      }
+      const url = getActiveSyncUrl();
+      if (!url || !isFirebaseUrl(url) || typeof EventSource === "undefined") return;
+      try {
+        const streamUrl = getFirebaseJsonUrl(url);
+        firebaseEventSource = new EventSource(streamUrl);
+        firebaseEventSource.addEventListener("put", e => {
+          try {
+            const msg = JSON.parse(e.data);
+            if (msg && msg.path === "/" && msg.data) {
+              applyCloudPayload(msg.data);
+              updateSyncIndicator("ok", `Đồng bộ realtime lúc ${new Date().toLocaleTimeString("vi-VN")}`);
+            }
+          } catch (err) { /* ignore parse error */ }
+        });
+        firebaseEventSource.onerror = () => {
+          /* keep polling/manual fallback silent */
+        };
+      } catch (e) { /* ignore EventSource error */ }
+    }
+
+    async function pullFromCloud(silent = false) {
+      const url = getActiveSyncUrl();
+      if (!url) {
+        updateSyncIndicator("idle", "Trạng thái: Chưa cấu hình URL đồng bộ.");
+        return;
+      }
+      updateSyncIndicator("syncing", "Đang tải dữ liệu từ Cloud...");
+      try {
+        const fetchUrl = isFirebaseUrl(url)
+          ? getFirebaseJsonUrl(url)
+          : `${url}${url.includes("?") ? "&" : "?"}action=get&t=${Date.now()}`;
+        const res = await fetch(fetchUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && typeof data === "object") {
+          applyCloudPayload(data);
+        }
+        updateSyncIndicator("ok", `Đã đồng bộ lúc ${new Date().toLocaleTimeString("vi-VN")}`);
+        if (isFirebaseUrl(url)) startFirebaseRealtimeListener();
+        if (!silent) showToast("Đã đồng bộ dữ liệu", "Đã tải lịch đổi ca và lịch sử mới nhất.", true);
+      } catch (err) {
+        updateSyncIndicator("error", `Không thể tải dữ liệu (${err.message}).`);
+        if (!silent) showToast("Lỗi đồng bộ", "Kiểm tra lại URL hoặc Rules đọc/ghi của Firebase.", true);
+      }
+    }
+
+    async function pushToCloud(silent = true) {
+      const url = getActiveSyncUrl();
+      if (!url) return;
+      updateSyncIndicator("syncing", "Đang lưu lên Cloud...");
+      try {
+        const payload = JSON.stringify({
+          action: "save",
+          overrides: state.overrides || {},
+          swapHistory: state.swapHistory || {}
+        });
+        const isFb = isFirebaseUrl(url);
+        const res = await fetch(isFb ? getFirebaseJsonUrl(url) : url, {
+          method: isFb ? "PUT" : "POST",
+          headers: { "Content-Type": isFb ? "application/json" : "text/plain;charset=utf-8" },
+          body: payload
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        updateSyncIndicator("ok", `Đã lưu lên Cloud lúc ${new Date().toLocaleTimeString("vi-VN")}`);
+        if (!silent) showToast("Đã đẩy dữ liệu lên Cloud", "Các thiết bị khác sẽ tự cập nhật theo.", true);
+      } catch (err) {
+        updateSyncIndicator("error", `Lỗi đẩy dữ liệu (${err.message}).`);
+        if (!silent) showToast("Lỗi đẩy dữ liệu", "Không gửi được dữ liệu lên Cloud.", true);
+      }
+    }
+
+    function openSyncModal() {
+      document.getElementById("syncUrlInput").value = getActiveSyncUrl();
+      const modal = document.getElementById("syncModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSyncModal() {
+      const modal = document.getElementById("syncModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
     }
 
     // Init
@@ -1827,19 +2012,19 @@
     document.getElementById("reminderEnabledToggle").addEventListener("change", e => {
       state.remindersEnabled = e.target.checked;
       document.getElementById("reminderStatusText").textContent = state.remindersEnabled ? "Đang bật" : "Đang tắt";
-      saveState();
+      saveState(true);
       updateCountdownAndCheckTick();
     });
 
     document.getElementById("notifyOffToggle").addEventListener("change", e => {
       state.notifyOff = e.target.checked;
-      saveState();
+      saveState(true);
       updateCountdownAndCheckTick();
     });
 
     document.getElementById("soundToggleBtn").addEventListener("click", () => {
       state.soundEnabled = !state.soundEnabled;
-      saveState();
+      saveState(true);
       updateSoundUI();
     });
 
@@ -1863,7 +2048,7 @@
     document.getElementById("exportIcsBtn").addEventListener("click", exportIcs);
     document.getElementById("clearLogBtn").addEventListener("click", () => {
       state.logs = [];
-      saveState();
+      saveState(true);
       renderLogs();
     });
 
@@ -1923,7 +2108,7 @@
         note: manualNote
       };
       recordSwapHistory(EMPLOYEE.id, activeModalShift.date, sorted, editTaskMap, manualNote, "Đổi thủ công");
-      saveState();
+      saveState(true);
       SHIFTS = buildShiftsForEmployee(EMPLOYEE);
       renderEmployeeHeaderAndKpis();
       renderShifts();
@@ -1938,7 +2123,7 @@
       if (state.overrides && state.overrides[EMPLOYEE.id]) {
         delete state.overrides[EMPLOYEE.id][activeModalShift.date];
       }
-      saveState();
+      saveState(true);
       SHIFTS = buildShiftsForEmployee(EMPLOYEE);
       renderEmployeeHeaderAndKpis();
       renderShifts();
@@ -1951,9 +2136,64 @@
     renderLogs();
     updatePermButtonLabel();
     updateSoundUI();
+    document.getElementById("openSyncModalBtn").addEventListener("click", openSyncModal);
+    document.getElementById("closeSyncModalBtn").addEventListener("click", closeSyncModal);
+    document.getElementById("syncModal").addEventListener("click", e => {
+      if (e.target.id === "syncModal") closeSyncModal();
+    });
+    document.getElementById("saveSyncUrlBtn").addEventListener("click", async () => {
+      state.syncUrl = document.getElementById("syncUrlInput").value.trim();
+      saveState(false);
+      await pullFromCloud(false);
+    });
+    document.getElementById("pushSyncNowBtn").addEventListener("click", async () => {
+      state.syncUrl = document.getElementById("syncUrlInput").value.trim();
+      saveState(false);
+      await pushToCloud(false);
+    });
+    document.getElementById("exportJsonSyncBtn").addEventListener("click", () => {
+      const dataStr = JSON.stringify({ overrides: state.overrides || {}, swapHistory: state.swapHistory || {} }, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "lich_t12_2026_sync.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Đã xuất file JSON", "Gửi file này sang thiết bị khác và chọn Nhập JSON để đồng bộ.", true);
+    });
+    document.getElementById("importJsonSyncInput").addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed.overrides) state.overrides = parsed.overrides;
+          if (parsed.swapHistory) state.swapHistory = parsed.swapHistory;
+          saveState(true);
+          SHIFTS = buildShiftsForEmployee(EMPLOYEE);
+          renderEmployeeHeaderAndKpis();
+          renderShifts();
+          updateCountdownAndCheckTick();
+          closeSyncModal();
+          showToast("Đã nhập dữ liệu đồng bộ", "Lịch đổi ca và lịch sử đã được cập nhật.", true);
+        } catch (err) {
+          showToast("File không hợp lệ", "Không thể đọc file JSON đồng bộ.", true);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
     updateCountdownAndCheckTick();
     setInterval(updateCountdownAndCheckTick, 1000);
     if (window.lucide) lucide.createIcons();
+    if (getActiveSyncUrl()) {
+      pullFromCloud(true);
+    }
   </script>
 </body>
 </html>
